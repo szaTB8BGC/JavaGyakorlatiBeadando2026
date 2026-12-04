@@ -1,0 +1,436 @@
+
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="hu">
+
+<head>
+    <title>Adatbázis - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <style>
+        .f1-title {
+            color: #d71920;
+        }
+
+        .stat-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 180px;
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-top: 5px solid #d71920;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-card h2 {
+            color: #d71920;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .table-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .table-buttons button {
+            background: #333333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .table-buttons button.active {
+            background: #d71920;
+        }
+
+        .table-panel {
+            display: none;
+        }
+
+        .table-panel.active {
+            display: block;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #dddddd;
+            border-radius: 6px;
+        }
+
+        .f1-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .f1-table th {
+            position: sticky;
+            top: 0;
+            background: #222222;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            z-index: 1;
+        }
+
+        .f1-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .f1-table tbody tr:nth-child(even) {
+            background: #f3f3f3;
+        }
+
+        .f1-table tbody tr:hover {
+            background: #ffe4e4;
+        }
+
+        .search-input {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .winner {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .dnf {
+            color: #d71920;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- Fejléc -->
+    <header id="header">
+        <div class="logo container">
+            <div>
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+                <p>Forma–1 történeti adatbázis</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigáció -->
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- Fő tartalom -->
+    <section id="main">
+        <div class="container">
+            <article class="box page-content">
+
+                <header>
+                    <h2 class="f1-title">
+                        Forma–1 adatbázis
+                    </h2>
+
+                    <p>
+                        Pilóták, nagydíjak és történelmi
+                        versenyeredmények
+                    </p>
+                </header>
+
+                <!-- Statisztikai kártyák -->
+                <div class="stat-container">
+
+                    <div class="stat-card">
+                        <h2 th:text="${nagydijakSzama}">0</h2>
+                        <p>Nagydíj</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h2 th:text="${pilotakSzama}">0</h2>
+                        <p>Pilóta</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h2 th:text="${eredmenyekSzama}">0</h2>
+                        <p>Versenyeredmény</p>
+                    </div>
+
+                </div>
+
+                <!-- Táblaváltó gombok -->
+                <div class="table-buttons">
+
+                    <button type="button"
+                            class="tab-button active"
+                            onclick="showTable('pilotak', this)">
+                        Pilóták
+                    </button>
+
+                    <button type="button"
+                            class="tab-button"
+                            onclick="showTable('nagydijak', this)">
+                        Nagydíjak
+                    </button>
+
+                    <button type="button"
+                            class="tab-button"
+                            onclick="showTable('eredmenyek', this)">
+                        Versenyeredmények
+                    </button>
+
+                </div>
+
+                <!-- Keresőmező -->
+                <input type="text"
+                       id="searchInput"
+                       class="search-input"
+                       placeholder="Keresés az aktuális táblázatban..."
+                       oninput="filterTable()"/>
+
+                <!-- PILÓTÁK -->
+                <div id="pilotak"
+                     class="table-panel active">
+
+                    <h3>Forma–1 pilóták</h3>
+
+                    <div class="table-wrapper">
+
+                        <table class="f1-table">
+
+                            <thead>
+                            <tr>
+                                <th>Azonosító</th>
+                                <th>Név</th>
+                                <th>Nem</th>
+                                <th>Születési dátum</th>
+                                <th>Nemzetiség</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="pilota : ${pilotak}">
+
+                                <td th:text="${pilota.az}"></td>
+
+                                <td th:text="${pilota.nev}"></td>
+
+                                <td th:text="${pilota.nem == 'F'
+                                    ? 'Férfi' : 'Nő'}"></td>
+
+                                <td th:text="${pilota.szuldat != null
+                                    ? pilota.szuldat : '-'}"></td>
+
+                                <td th:text="${pilota.nemzet}"></td>
+
+                            </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+                <!-- NAGYDÍJAK -->
+                <div id="nagydijak"
+                     class="table-panel">
+
+                    <h3>Forma–1 nagydíjak (1950–2006)</h3>
+
+                    <div class="table-wrapper">
+
+                        <table class="f1-table">
+
+                            <thead>
+                            <tr>
+                                <th>Dátum</th>
+                                <th>Nagydíj neve</th>
+                                <th>Helyszín</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="gp : ${nagydijak}">
+
+                                <td th:text="${gp.datum}"></td>
+
+                                <td th:text="${gp.nev}"></td>
+
+                                <td th:text="${gp.helyszin}"></td>
+
+                            </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+                <!-- VERSENYEREDMÉNYEK -->
+                <div id="eredmenyek"
+                     class="table-panel">
+
+                    <h3>Versenyeredmények (1950–1960)</h3>
+
+                    <div class="table-wrapper">
+
+                        <table class="f1-table">
+
+                            <thead>
+                            <tr>
+                                <th>Dátum</th>
+                                <th>Nagydíj</th>
+                                <th>Pilóta</th>
+                                <th>Nemzetiség</th>
+                                <th>Helyezés</th>
+                                <th>Hiba</th>
+                                <th>Csapat</th>
+                                <th>Autótípus</th>
+                                <th>Motor</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="eredmeny : ${eredmenyek}">
+
+                                <td th:text="${eredmeny.gp.datum}"></td>
+
+                                <td th:text="${eredmeny.gp.nev}"></td>
+
+                                <td th:text="${eredmeny.pilota.nev}"></td>
+
+                                <td th:text="${eredmeny.pilota.nemzet}"></td>
+
+                                <td th:text="${eredmeny.helyezes != null
+                                    ? eredmeny.helyezes : '-'}"
+                                    th:classappend="${eredmeny.helyezes == 1
+                                    ? 'winner' : ''}">
+                                </td>
+
+                                <td th:text="${eredmeny.hiba != null
+                                    and !eredmeny.hiba.isEmpty()
+                                    ? eredmeny.hiba : '-'}"
+                                    th:classappend="${eredmeny.helyezes == null
+                                    ? 'dnf' : ''}">
+                                </td>
+
+                                <td th:text="${eredmeny.csapat != null
+                                    ? eredmeny.csapat : '-'}"></td>
+
+                                <td th:text="${eredmeny.tipus}"></td>
+
+                                <td th:text="${eredmeny.motor}"></td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+            </article>
+        </div>
+    </section>
+
+    <!-- Lábléc -->
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- Eredeti sablon JavaScript-fájljai -->
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+<!-- Saját JavaScript -->
+<script>
+    function showTable(tableId, button) {
+
+        document.querySelectorAll('.table-panel')
+            .forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+        document.querySelectorAll('.tab-button')
+            .forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+        document.getElementById(tableId)
+            .classList.add('active');
+
+        button.classList.add('active');
+
+        document.getElementById('searchInput').value = '';
+
+        filterTable();
+    }
+
+    function filterTable() {
+
+        const searchValue = document
+            .getElementById('searchInput')
+            .value
+            .toLowerCase();
+
+        const activePanel = document
+            .querySelector('.table-panel.active');
+
+        if (!activePanel) {
+            return;
+        }
+
+        const rows = activePanel
+            .querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+
+            const text = row.textContent.toLowerCase();
+
+            row.style.display =
+                text.includes(searchValue) ? '' : 'none';
+
+        });
+    }
+</script>
+
+</body>
+</html>
