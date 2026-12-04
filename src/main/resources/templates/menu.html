@@ -6,7 +6,7 @@
     <ul>
         <li><a th:href="@{/}">Főoldal</a></li>
         <li><a th:href="@{/adatbazis}">Adatbázis</a></li>
-        <li><a href="#">Kapcsolat</a></li>
+        <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li>
         <li sec:authorize="isAuthenticated()"><a th:href="@{/messages}">Üzenetek</a></li>
         <li><a href="#">Diagram</a></li>
         <li sec:authorize="hasRole('ADMIN')"><a href="#">CRUD</a></li>

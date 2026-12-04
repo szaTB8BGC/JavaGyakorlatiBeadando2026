@@ -1,0 +1,533 @@
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <title>Kapcsolat - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/f1-theme.css}"/>
+
+    <style>
+
+        .contact-hero {
+            background: #15151e;
+            color: white;
+            padding: 45px 35px;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            margin-bottom: 35px;
+        }
+
+        .contact-hero h2 {
+            color: white;
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .contact-hero p {
+            color: #dddddd;
+            margin-bottom: 0;
+            font-size: 17px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .contact-form {
+            background: white;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 35px;
+        }
+
+        .contact-form h3 {
+            color: #15151e;
+            margin-bottom: 25px;
+            font-size: 26px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #15151e;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #d71920;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            padding: 12px;
+            background: #fafafa;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #d71920;
+            outline: none;
+            box-shadow: 0 0 0 1px #d71920;
+        }
+
+        .form-group textarea {
+            min-height: 180px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            color: #777777;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .submit-button {
+            background: #d71920;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 15px 25px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .submit-button:hover {
+            background: #ad1117;
+        }
+
+        .contact-info {
+            background: #15151e;
+            color: #dddddd;
+            padding: 30px;
+            border-radius: 8px;
+            border-top: 5px solid #d71920;
+        }
+
+        .contact-info h3 {
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #444444;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item h4 {
+            color: #ff4148;
+            margin-bottom: 8px;
+        }
+
+        .info-item p {
+            margin-bottom: 0;
+            line-height: 1.7;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border: 1px solid #81c784;
+            border-left: 5px solid #2e7d32;
+            color: #1b5e20;
+            padding: 18px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border: 1px solid #ef9a9a;
+            border-left: 5px solid #d71920;
+            color: #b71c1c;
+            padding: 18px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .error-message ul {
+            margin-bottom: 0;
+            padding-left: 22px;
+        }
+
+        .character-counter {
+            text-align: right;
+            color: #777777;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .privacy-note {
+            font-size: 13px;
+            color: #666666;
+            margin-top: 15px;
+        }
+
+        @media screen and (max-width: 800px) {
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-form {
+                padding: 20px;
+            }
+
+            .contact-hero {
+                padding: 30px 20px;
+            }
+
+            .contact-hero h2 {
+                font-size: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- FŐ TARTALOM -->
+
+    <section id="main">
+
+        <div class="container">
+
+            <article class="box page-content">
+
+                <!-- ÜDVÖZLŐ SZEKCIÓ -->
+
+                <div class="contact-hero">
+
+                    <h2>Kapcsolat</h2>
+
+                    <p>
+                        Kérdésed vagy észrevételed van
+                        az F1 Race Centerrel kapcsolatban?
+                        Küldj nekünk üzenetet!
+                    </p>
+
+                </div>
+
+                <div class="contact-grid">
+
+                    <!-- KAPCSOLAT ŰRLAP -->
+
+                    <div class="contact-form">
+
+                        <h3>Üzenet küldése</h3>
+
+                        <!-- SIKERES MENTÉS -->
+
+                        <div class="success-message"
+                             role="status"
+                             th:if="${success != null}"
+                             th:text="${success}">
+                        </div>
+
+                        <!-- SZERVEROLDALI HIBÁK -->
+
+                        <div class="error-message"
+                             role="alert"
+                             th:if="${errors != null}">
+
+                            <strong>
+                                Kérjük, javítsd az alábbi hibákat:
+                            </strong>
+
+                            <ul>
+
+                                <li th:each="error : ${errors}"
+                                    th:text="${error}">
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                        <form th:action="@{/kapcsolat}"
+                              method="post">
+
+                            <!-- NÉV -->
+
+                            <div class="form-group">
+
+                                <label for="name">
+                                    Név
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input type="text"
+                                       id="name"
+                                       name="name"
+                                       th:value="${name}"
+                                       placeholder="Add meg a neved"
+                                       minlength="2"
+                                       maxlength="100"
+                                       required/>
+
+                            </div>
+
+                            <!-- EMAIL -->
+
+                            <div class="form-group">
+
+                                <label for="email">
+                                    E-mail-cím
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input type="email"
+                                       id="email"
+                                       name="email"
+                                       th:value="${email}"
+                                       placeholder="pelda@email.hu"
+                                       maxlength="150"
+                                       required/>
+
+                            </div>
+
+                            <!-- TÁRGY -->
+
+                            <div class="form-group">
+
+                                <label for="subject">
+                                    Tárgy
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input type="text"
+                                       id="subject"
+                                       name="subject"
+                                       th:value="${subject}"
+                                       placeholder="Az üzenet tárgya"
+                                       minlength="3"
+                                       maxlength="200"
+                                       required/>
+
+                            </div>
+
+                            <!-- ÜZENET -->
+
+                            <div class="form-group">
+
+                                <label for="content">
+                                    Üzenet
+                                    <span class="required">*</span>
+                                </label>
+
+                                <textarea id="content"
+                                          name="content"
+                                          minlength="10"
+                                          maxlength="2000"
+                                          placeholder="Írd ide az üzeneted..."
+                                          th:text="${content}"
+                                          oninput="updateCounter()"
+                                          required></textarea>
+
+                                <div class="character-counter">
+
+                                    <span id="charCount">0</span>
+                                    / 2000 karakter
+
+                                </div>
+
+                                <div class="form-hint">
+                                    Minimum 10 karakter megadása
+                                    szükséges.
+                                </div>
+
+                            </div>
+
+                            <!-- KÜLDÉS GOMB -->
+
+                            <button type="submit"
+                                    class="submit-button">
+
+                                <i class="fas fa-paper-plane"></i>
+
+                                Üzenet küldése
+
+                            </button>
+
+                            <p class="privacy-note">
+                                A megadott adatokat az alkalmazás
+                                adatbázisában tároljuk.
+                                Az üzeneteket a regisztrált,
+                                bejelentkezett felhasználók
+                                megtekinthetik. Kérjük, ne adj meg
+                                bizalmas vagy érzékeny adatokat.
+                            </p>
+
+                        </form>
+
+                    </div>
+
+                    <!-- INFORMÁCIÓS PANEL -->
+
+                    <aside class="contact-info">
+
+                        <h3>Információk</h3>
+
+                        <div class="info-item">
+
+                            <h4>
+                                <i class="fas fa-flag-checkered"></i>
+                                F1 Race Center
+                            </h4>
+
+                            <p>
+                                Forma–1 történeti adatbázis
+                                és interaktív webalkalmazás.
+                            </p>
+
+                        </div>
+
+                        <div class="info-item">
+
+                            <h4>
+                                <i class="fas fa-university"></i>
+                                Egyetemi projekt
+                            </h4>
+
+                            <p>
+                                Java alkalmazások
+                                gyakorlati beadandó.
+                            </p>
+
+                        </div>
+
+                        <div class="info-item">
+
+                            <h4>
+                                <i class="fas fa-envelope"></i>
+                                Visszajelzések
+                            </h4>
+
+                            <p>
+                                Az űrlap segítségével
+                                kérdéseket, hibajelentéseket
+                                és fejlesztési javaslatokat
+                                küldhetsz.
+                            </p>
+
+                        </div>
+
+                        <div class="info-item"
+                             sec:authorize="isAuthenticated()">
+
+                            <h4>
+                                <i class="fas fa-user"></i>
+                                Bejelentkezett felhasználó
+                            </h4>
+
+                            <p sec:authentication="name"></p>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LÁBLÉC -->
+
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+<script>
+
+    function updateCounter() {
+
+        const content =
+            document.getElementById('content');
+
+        const counter =
+            document.getElementById('charCount');
+
+        counter.textContent = content.value.length;
+
+    }
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        updateCounter
+    );
+
+</script>
+
+</body>
+</html>
