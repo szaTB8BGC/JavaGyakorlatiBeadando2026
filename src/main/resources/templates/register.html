@@ -1,10 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="hu">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <title>Registration</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" th:href="@{/assets/css/main.css}" />
 </head>
-<body>
-$END$
+<body class="is-preload">
+<div id="page-wrapper">
+
+<div th:replace="~{menu :: menu}"></div>
+
+<hr>
+<h1>Regisztráció</h1>
+<p th:if="${error}" th:text="${error}" style="color: red"></p>
+<form th:action="@{/register}" method="post">
+    <label>Username:</label><input type="text" name="username" required><br>
+    <label>Password:</label><input type="password" name="password" required><br>
+    <button type="submit">Regisztráció</button>
+</form>
+
+<footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
 </body>
 </html>
