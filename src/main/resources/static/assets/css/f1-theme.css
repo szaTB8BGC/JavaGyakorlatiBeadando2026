@@ -1,0 +1,88 @@
+
+:root {
+    --f1-red: #d71920;
+    --f1-dark-red: #ad1117;
+    --f1-dark: #15151e;
+    --f1-light: #f5f5f5;
+}
+
+/* Navigáció */
+
+#nav {
+    border-bottom: 5px solid var(--f1-red);
+}
+
+#nav ul li a:hover {
+    color: var(--f1-red);
+}
+
+#nav ul li.current a {
+    background: var(--f1-red);
+    color: white;
+}
+
+#nav ul li.active a {
+    color: var(--f1-red);
+}
+
+/* Főoldali logó */
+
+#header #logo {
+    color: var(--f1-red);
+}
+
+/* Fő tartalom */
+
+#main {
+    border-top-color: var(--f1-red);
+}
+
+/* Gombok */
+
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+button,
+.button {
+    background-color: var(--f1-red);
+    color: #ffffff;
+}
+
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+button:hover,
+.button:hover {
+    background-color: var(--f1-dark-red);
+}
+
+/* Felhasználónév kontrasztjának javítása */
+
+.welcome-message strong {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* Űrlapok */
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--f1-red);
+    box-shadow: 0 0 0 1px var(--f1-red);
+}
+
+/* Lábléc */
+
+#footer {
+    border-top-color: var(--f1-red);
+}
+
+/* Szövegkijelölés */
+
+::selection {
+    background: var(--f1-red);
+    color: white;
+}

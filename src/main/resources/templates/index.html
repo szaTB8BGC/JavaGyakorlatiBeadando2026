@@ -1,43 +1,610 @@
+
 <!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="hu">
+<html lang="hu"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
-	<title>MainPage</title>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-	<link rel="stylesheet" th:href="@{/assets/css/main.css}" />
+	<title>F1 Race Center - Főoldal</title>
+
+	<meta charset="utf-8"/>
+
+	<meta name="viewport"
+		  content="width=device-width, initial-scale=1"/>
+
+	<link rel="stylesheet"
+		  th:href="@{/assets/css/main.css}"/>
+	<link rel="stylesheet"
+		  th:href="@{/assets/css/f1-theme.css}"/>
+
+	<style>
+
+		:root {
+			--f1-red: #d71920;
+			--f1-dark: #15151e;
+			--f1-light: #f5f5f5;
+		}
+
+		/* FEJLÉC */
+
+		#header {
+			background: #ffffff;
+		}
+
+		#header #logo {
+			color: var(--f1-red);
+		}
+
+		/* NAVIGÁCIÓ */
+
+		#nav {
+			border-bottom: 5px solid var(--f1-red);
+		}
+
+		#nav a:hover {
+			color: var(--f1-red);
+		}
+
+		/* HERO SZEKCIÓ */
+
+		.f1-hero {
+			position: relative;
+			min-height: 480px;
+			display: flex;
+			align-items: center;
+			background-color: var(--f1-dark);
+			background-image:
+					linear-gradient(
+							90deg,
+							rgba(10, 10, 15, 0.96),
+							rgba(10, 10, 15, 0.65)
+					),
+					url('../images/f1-hero.jpg');
+			background-size: cover;
+			background-position: center;
+			color: white;
+			padding: 80px 0;
+			border-bottom: 6px solid var(--f1-red);
+		}
+
+		.hero-content {
+			max-width: 800px;
+		}
+
+		.hero-label {
+			color: #ff4148;
+			font-size: 15px;
+			font-weight: bold;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+		}
+
+		.hero-title {
+			font-size: clamp(42px, 6vw, 76px);
+			line-height: 1.05;
+			color: white;
+			margin: 20px 0;
+		}
+
+		.hero-description {
+			max-width: 650px;
+			color: #dddddd;
+			font-size: 20px;
+			line-height: 1.7;
+		}
+
+		.hero-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 15px;
+			margin-top: 30px;
+		}
+
+		.f1-button {
+			display: inline-block;
+			background: var(--f1-red);
+			color: white !important;
+			padding: 14px 28px;
+			border-radius: 5px;
+			text-decoration: none;
+			font-weight: bold;
+			transition: 0.2s;
+		}
+
+		.f1-button:hover {
+			background: #ad1117;
+			transform: translateY(-2px);
+		}
+
+		.f1-button-secondary {
+			background: transparent;
+			border: 2px solid white;
+		}
+
+		.f1-button-secondary:hover {
+			background: white;
+			color: var(--f1-dark) !important;
+		}
+
+		/* STATISZTIKÁK */
+
+		.stats-section {
+			background: #eeeeee;
+			padding: 45px 0;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 25px;
+		}
+
+		.stat-card {
+			background: white;
+			text-align: center;
+			padding: 35px 20px;
+			border-radius: 8px;
+			border-top: 5px solid var(--f1-red);
+			box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+		}
+
+		.stat-number {
+			color: var(--f1-red);
+			font-size: 52px;
+			line-height: 1.2;
+			margin-bottom: 10px;
+		}
+
+		.stat-label {
+			font-size: 20px;
+			font-weight: bold;
+			color: var(--f1-dark);
+		}
+
+		.stat-description {
+			color: #777777;
+			font-size: 14px;
+			margin: 10px 0 0;
+		}
+
+		/* TARTALMI SZEKCIÓK */
+
+		.f1-section {
+			padding: 65px 0;
+		}
+
+		.section-title {
+			color: var(--f1-dark);
+			font-size: 36px;
+			border-left: 6px solid var(--f1-red);
+			padding-left: 20px;
+			margin-bottom: 30px;
+		}
+
+		.history-text {
+			font-size: 18px;
+			line-height: 1.9;
+		}
+
+		.feature-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 25px;
+		}
+
+		.feature-card {
+			background: white;
+			border: 1px solid #dddddd;
+			border-radius: 8px;
+			padding: 30px;
+			transition: 0.2s;
+		}
+
+		.feature-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+		}
+
+		.feature-card h3 {
+			color: var(--f1-dark);
+			margin: 18px 0;
+		}
+
+		.feature-card p {
+			color: #666666;
+			line-height: 1.7;
+		}
+
+		.feature-icon {
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+			width: 60px;
+			height: 60px;
+			background: var(--f1-red);
+			color: white;
+			border-radius: 8px;
+			font-size: 26px;
+		}
+
+		.feature-link {
+			color: var(--f1-red);
+			font-weight: bold;
+			text-decoration: none;
+		}
+
+		/* INFORMÁCIÓS SZEKCIÓ */
+
+		.info-section {
+			background: var(--f1-dark);
+			color: #dddddd;
+			padding: 45px 0;
+		}
+
+		.info-section h2 {
+			color: white;
+		}
+
+		.info-section p {
+			margin-bottom: 0;
+			line-height: 1.8;
+		}
+
+		.welcome-message {
+			color: white;
+			font-size: 17px;
+			margin-bottom: 20px;
+		}
+
+		/* RESZPONZÍV MEGJELENÉS */
+
+		@media screen and (max-width: 900px) {
+
+			.stats-grid,
+			.feature-grid {
+				grid-template-columns: repeat(2, 1fr);
+			}
+
+		}
+
+		@media screen and (max-width: 600px) {
+
+			.stats-grid,
+			.feature-grid {
+				grid-template-columns: 1fr;
+			}
+
+			.f1-hero {
+				min-height: 400px;
+				padding: 45px 0;
+			}
+
+			.hero-description {
+				font-size: 17px;
+			}
+
+			.section-title {
+				font-size: 28px;
+			}
+
+			.hero-buttons {
+				flex-direction: column;
+			}
+
+			.f1-button {
+				text-align: center;
+			}
+
+		}
+
+	</style>
 </head>
+
 <body class="is-preload">
+
 <div id="page-wrapper">
+
+	<!-- FEJLÉC -->
 
 	<header id="header">
 		<div class="logo container">
 			<div>
-				<h1><a th:href="@{/}" id="logo">JavaGyakbeadandó</a></h1>
-				<p>Spring Boot &amp; Thymeleaf webalkalmazás autentikációval és adatbázis-kezeléssel</p>
+				<h1>
+					<a th:href="@{/}" id="logo">
+						F1 Race Center
+					</a>
+				</h1>
+
+				<p>Forma–1 történeti adatbázis</p>
 			</div>
 		</div>
 	</header>
 
+	<!-- NAVIGÁCIÓ -->
+
 	<div th:replace="~{menu :: menu}"></div>
 
-	<section id="main">
+	<!-- HERO SZEKCIÓ -->
+
+	<section class="f1-hero"
+			 th:style="|background-image:
+             linear-gradient(90deg,
+             rgba(10,10,15,0.96),
+             rgba(10,10,15,0.35)),
+             url('@{/images/f1-hero.jpg}');|">
+
 		<div class="container">
-			<article class="box page-content">
-				<header>
-					<h2>Főoldal</h2>
-					<p>Üdvözlünk a Java alkalmazások beadandó feladatban!</p>
-				</header>
-				<section>
-					<p sec:authorize="isAnonymous()">Válasszon a fenti menüpontok közül a regisztrációhoz vagy a bejelentkezéshez!</p>
-					<p sec:authorize="isAuthenticated()">Bejelentkezett felhasználó: <strong sec:authentication="name"></strong></p>
-				</section>
-			</article>
+
+			<div class="hero-content">
+
+				<p class="hero-label">
+					A sebesség történelme
+				</p>
+
+				<h2 class="hero-title">
+					Fedezd fel a<br/>
+					Forma–1 világát!
+				</h2>
+
+				<p class="hero-description">
+					Ismerd meg a legendás versenyzőket,
+					történelmi nagydíjakat és az autósport
+					első évtizedének versenyeredményeit
+					egy interaktív adatbázis segítségével.
+				</p>
+
+				<!-- Bejelentkezett felhasználó üdvözlése -->
+
+				<div class="welcome-message"
+					 sec:authorize="isAuthenticated()">
+
+					Üdvözlünk,
+					<strong sec:authentication="name"></strong>!
+
+				</div>
+
+				<div class="hero-buttons">
+
+					<a th:href="@{/adatbazis}"
+					   class="f1-button">
+						Adatbázis felfedezése
+					</a>
+
+					<a th:href="@{/register}"
+					   sec:authorize="isAnonymous()"
+					   class="f1-button f1-button-secondary">
+						Regisztráció
+					</a>
+
+				</div>
+
+			</div>
+
 		</div>
+
 	</section>
+
+	<!-- DINAMIKUS STATISZTIKÁK -->
+
+	<section class="stats-section">
+
+		<div class="container">
+
+			<div class="stats-grid">
+
+				<div class="stat-card">
+
+					<h2 class="stat-number"
+						th:text="${nagydijakSzama}">
+						0
+					</h2>
+
+					<div class="stat-label">
+						Nagydíj
+					</div>
+
+					<p class="stat-description">
+						Történelmi versenyek 1950–2006
+					</p>
+
+				</div>
+
+				<div class="stat-card">
+
+					<h2 class="stat-number"
+						th:text="${pilotakSzama}">
+						0
+					</h2>
+
+					<div class="stat-label">
+						Pilóta
+					</div>
+
+					<p class="stat-description">
+						Versenyzők a világ minden tájáról
+					</p>
+
+				</div>
+
+				<div class="stat-card">
+
+					<h2 class="stat-number"
+						th:text="${eredmenyekSzama}">
+						0
+					</h2>
+
+					<div class="stat-label">
+						Versenyeredmény
+					</div>
+
+					<p class="stat-description">
+						Részletes eredmények 1950–1960
+					</p>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</section>
+
+	<!-- TÖRTÉNELMI BEMUTATÁS -->
+
+	<section class="f1-section">
+
+		<div class="container">
+
+			<h2 class="section-title">
+				A Forma–1 története
+			</h2>
+
+			<div class="history-text">
+
+				<p>
+					A Forma–1 az autósport egyik
+					legismertebb versenysorozata.
+					A világbajnokság története 1950-ben
+					kezdődött, és az évtizedek során
+					a technológiai fejlődés, a mérnöki
+					innováció és a versenyzői teljesítmény
+					meghatározó szerepet játszott benne.
+				</p>
+
+				<p>
+					Az F1 Race Center célja, hogy
+					áttekinthető és interaktív formában
+					mutassa be a Forma–1 történelmi adatait.
+					A látogatók megismerhetik a versenyzőket,
+					a nagydíjakat, a csapatokat,
+					az autótípusokat és a motorokat.
+				</p>
+
+				<p>
+					Az alkalmazás egy relációs
+					MySQL-adatbázisra épül, amelynek
+					tartalmát a Spring Boot keretrendszer
+					segítségével jelenítjük meg.
+				</p>
+
+			</div>
+
+		</div>
+
+	</section>
+
+	<!-- ADATBÁZIS FUNKCIÓK -->
+
+	<section class="f1-section"
+			 style="background: #f5f5f5;">
+
+		<div class="container">
+
+			<h2 class="section-title">
+				Fedezd fel az adatbázist
+			</h2>
+
+			<div class="feature-grid">
+
+				<article class="feature-card">
+
+                    <span class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </span>
+
+					<h3>Pilóták</h3>
+
+					<p>
+						Böngéssz a történelmi
+						Forma–1-es versenyzők között,
+						és ismerd meg nemzetiségüket,
+						születési adataikat.
+					</p>
+
+					<a th:href="@{/adatbazis}"
+					   class="feature-link">
+						Megtekintés →
+					</a>
+
+				</article>
+
+				<article class="feature-card">
+
+                    <span class="feature-icon">
+                        <i class="fas fa-flag-checkered"></i>
+                    </span>
+
+					<h3>Nagydíjak</h3>
+
+					<p>
+						Fedezd fel a történelmi
+						nagydíjakat, azok dátumait
+						és rendező országait.
+					</p>
+
+					<a th:href="@{/adatbazis}"
+					   class="feature-link">
+						Megtekintés →
+					</a>
+
+				</article>
+
+				<article class="feature-card">
+
+                    <span class="feature-icon">
+                        <i class="fas fa-trophy"></i>
+                    </span>
+
+					<h3>Versenyeredmények</h3>
+
+					<p>
+						Tekintsd meg a versenyzők
+						helyezéseit, csapatait,
+						autótípusait és az esetleges
+						kiesések okait.
+					</p>
+
+					<a th:href="@{/adatbazis}"
+					   class="feature-link">
+						Megtekintés →
+					</a>
+
+				</article>
+
+			</div>
+
+		</div>
+
+	</section>
+
+	<!-- INFORMÁCIÓ -->
+
+	<section class="info-section">
+
+		<div class="container">
+
+			<h2>A projektről</h2>
+
+			<p>
+				Az F1 Race Center a Java alkalmazások
+				gyakorlati beadandó keretében készült.
+				A projekt célja a Java, Spring Boot,
+				Spring Data JPA, Spring Security,
+				Thymeleaf és MySQL technológiák
+				együttes alkalmazásának bemutatása.
+			</p>
+
+		</div>
+
+	</section>
+
+	<!-- LÁBLÉC -->
 
 	<footer th:replace="~{menu :: footer}"></footer>
 
 </div>
+
+<!-- JAVASCRIPT -->
 
 <script th:src="@{/assets/js/jquery.min.js}"></script>
 <script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
@@ -46,5 +613,6 @@
 <script th:src="@{/assets/js/breakpoints.min.js}"></script>
 <script th:src="@{/assets/js/util.js}"></script>
 <script th:src="@{/assets/js/main.js}"></script>
+
 </body>
 </html>
