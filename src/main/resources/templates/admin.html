@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="hu">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns="http://www.w3.org/1999/html" lang="hu">
 <head>
     <title>Admin</title>
     <meta charset="utf-8" />
@@ -9,11 +10,16 @@
 <body class="is-preload">
 <div id="page-wrapper">
 <div th:replace="~{menu :: menu}"></div>
+    <section id="main">
+    <div class="container">
+        <article class="box page-content">
 <hr>
 <h1>Admin page</h1>
 <p>This page can only be seen by ADMIN.</p>
 <p>Admin:<strong sec:authentication="name"></strong></p>
-
+        </article>
+    </div>
+    </section>
     <footer th:replace="~{menu :: footer}"></footer>
 
 </div>

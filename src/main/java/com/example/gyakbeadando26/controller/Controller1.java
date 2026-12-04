@@ -5,11 +5,11 @@ import org.springframework.web.bind.annotation.*;
 public class Controller1 {
     @GetMapping("/")
     public String home() {
-        return "home";
+        return "index";
     }
     @GetMapping("/user")
     public String userPage() {
-        return "user";
+        return "index";
     }
     @GetMapping("/admin")
     public String adminPage() {

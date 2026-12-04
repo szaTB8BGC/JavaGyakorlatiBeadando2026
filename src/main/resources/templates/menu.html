@@ -7,20 +7,18 @@
         <li><a th:href="@{/}">Főoldal</a></li>
         <li><a href="#">Adatbázis</a></li>
         <li><a href="#">Kapcsolat</a></li>
-        <li sec:authorize="isAuthenticated()"><a href="#">Üzenetek</a></li>
+        <li sec:authorize="isAuthenticated()"><a th:href="@{/messages}">Üzenetek</a></li>
         <li><a href="#">Diagram</a></li>
         <li sec:authorize="hasRole('ADMIN')"><a href="#">CRUD</a></li>
         <li><a href="#">REST</a></li>
-        <li sec:authorize="isAuthenticated()"><a th:href="@{/user}">User</a></li>
         <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
-        <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Login</a></li>
+        <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Bejelentkezés</a></li>
         <li sec:authorize="isAnonymous()"><a th:href="@{/register}">Regisztráció</a></li>
         <li sec:authorize="isAuthenticated()">
-            <form th:action="@{/logout}" method="post" style="display: inline; margin: 0;">
-                <button type="submit" style="background: none; border: none; color: inherit; font: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: 0.075em; cursor: pointer; padding: 0 1em;">
-                    Logout (<span sec:authentication="name"></span>)
-                </button>
-            </form>
+            <a href="#" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+                Kijelentkezés (<th:block sec:authentication="name"></th:block>)
+            </a>
+            <form id="logoutForm" th:action="@{/logout}" method="post" style="display: none;"></form>
         </li>
     </ul>
 </nav>

@@ -10,16 +10,20 @@
 <div id="page-wrapper">
 
 <div th:replace="~{menu :: menu}"></div>
-
+    <section id="main">
+        <div class="container">
+            <article class="box page-content">
 <hr>
 <h1>Regisztráció</h1>
 <p th:if="${error}" th:text="${error}" style="color: red"></p>
 <form th:action="@{/register}" method="post">
-    <label>Username:</label><input type="text" name="username" required><br>
-    <label>Password:</label><input type="password" name="password" required><br>
+    <label>Felhasználónév:</label><input type="text" name="username" required><br>
+    <label>Jelszó:</label><input type="password" name="password" required><br>
     <button type="submit">Regisztráció</button>
 </form>
-
+    </article>
+</div>
+</section>
 <footer th:replace="~{menu :: footer}"></footer>
 
 </div>

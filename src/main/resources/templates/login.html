@@ -9,6 +9,9 @@
 <body class="is-preload">
 <div id="page-wrapper">
 <div th:replace="~{menu :: menu}"></div>
+    <section id="main">
+        <div class="container">
+            <article class="box page-content">
 <hr>
 <h1>Bejelentkezés</h1>
 
@@ -16,11 +19,13 @@
 
 <div th:if="${param.error}" style="color: red;">Hibás felhasználónév vagy jelszó.</div>
 <form th:action="@{/login}" method="post">
-    <label>Username:</label><input type="text" name="username"><br>
-    <label>Password:</label><input type="password" name="password"><br>
+    <label>Felhasználónév:</label><input type="text" name="username"><br>
+    <label>Jelszó:</label><input type="password" name="password"><br>
     <button type="submit">Bejelentkezés</button>
 </form>
-
+            </article>
+        </div>
+    </section>
 
 <footer th:replace="~{menu :: footer}"></footer>
 </div>
