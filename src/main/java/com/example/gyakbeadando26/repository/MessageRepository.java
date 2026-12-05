@@ -13,4 +13,6 @@ public interface MessageRepository
 
     List<Message> findAllByOrderByCreatedAtDescIdDesc();
 
+    List<Message> findTop5ByOrderByCreatedAtDescIdDesc();
+
 }

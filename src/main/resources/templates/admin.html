@@ -1,37 +1,1080 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      xmlns="http://www.w3.org/1999/html" lang="hu">
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
-    <title>Admin</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <link rel="stylesheet" th:href="@{/assets/css/main.css}" />
+
+    <title>Adminisztráció - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
     <link rel="stylesheet"
           th:href="@{/assets/css/f1-theme.css}"/>
+
+    <style>
+
+        /* ADMINISZTRÁTORI FEJLÉC */
+
+        .admin-hero {
+            background: linear-gradient(
+                    120deg,
+                    #15151e 0%,
+                    #252530 100%
+            );
+
+            color: white;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            padding: 40px;
+            margin-bottom: 35px;
+        }
+
+        .admin-label {
+            color: #ff4148;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .admin-hero h2 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .admin-hero p {
+            color: #dddddd;
+            margin-bottom: 10px;
+            font-size: 17px;
+        }
+
+        .admin-username {
+            color: #ff4148;
+            font-weight: bold;
+        }
+
+        .admin-date {
+            color: #aaaaaa;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+
+        /* STATISZTIKAI KÁRTYÁK */
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .admin-stat-card {
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-top: 5px solid #d71920;
+            border-radius: 8px;
+            padding: 30px 15px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .admin-stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .admin-stat-card i {
+            color: #d71920;
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .admin-stat-card h2 {
+            color: #d71920;
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .admin-stat-card p {
+            color: #15151e;
+            font-weight: bold;
+            margin: 0;
+        }
+
+
+        /* TARTALMI SZEKCIÓK */
+
+        .admin-section {
+            background: white;
+            padding: 30px;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        .admin-section h3 {
+            color: #15151e;
+            font-size: 25px;
+            border-left: 5px solid #d71920;
+            padding-left: 15px;
+            margin-bottom: 15px;
+        }
+
+        .admin-section-description {
+            color: #666666;
+            margin-bottom: 25px;
+        }
+
+
+        /* GYORSMŰVELETEK */
+
+        .admin-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .admin-action-card {
+            display: flex;
+            flex-direction: column;
+            background: #fafafa;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 25px;
+            text-decoration: none !important;
+            color: #15151e !important;
+            transition: all 0.2s ease;
+        }
+
+        .admin-action-card:hover {
+            border-color: #d71920;
+            background: #fff5f5;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .admin-action-card > i {
+            color: #d71920;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .admin-action-card h4 {
+            color: #15151e;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .admin-action-card p {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .admin-action-arrow {
+            color: #d71920;
+            text-align: right;
+            margin-top: auto;
+        }
+
+
+        /* LEGUTÓBBI ÜZENETEK */
+
+        .admin-message-card {
+            background: #fafafa;
+            border: 1px solid #dddddd;
+            border-left: 4px solid #d71920;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .admin-message-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .admin-message-subject {
+            color: #15151e;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-message-date {
+            color: #777777;
+            font-size: 13px;
+        }
+
+        .admin-message-sender {
+            color: #555555;
+            font-size: 14px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-message-sender i {
+            color: #d71920;
+            margin-right: 5px;
+        }
+
+        .admin-message-content {
+            color: #444444;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .admin-empty-messages {
+            text-align: center;
+            background: #f5f5f5;
+            border-radius: 6px;
+            padding: 30px;
+            color: #777777;
+        }
+
+        .admin-empty-messages i {
+            font-size: 30px;
+            color: #d71920;
+            margin-bottom: 15px;
+        }
+
+        .admin-message-actions {
+            text-align: right;
+            margin-top: 25px;
+        }
+
+
+        /* GOMBOK */
+
+        .admin-btn {
+            display: inline-block;
+            background: #d71920;
+            color: white !important;
+            padding: 12px 22px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none !important;
+            transition: background 0.2s ease;
+        }
+
+        .admin-btn:hover {
+            background: #ad1117;
+        }
+
+        .admin-btn i {
+            margin-right: 5px;
+        }
+
+
+        /* RENDSZERINFORMÁCIÓK */
+
+        .admin-system-info {
+            background: #15151e;
+            color: white;
+            border-radius: 8px;
+            border-bottom: 5px solid #d71920;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .admin-system-info h3 {
+            color: white;
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        .admin-system-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px 40px;
+        }
+
+        .admin-system-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #444444;
+        }
+
+        .admin-system-label {
+            color: #bbbbbb;
+            font-size: 14px;
+        }
+
+        .admin-system-value {
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .admin-system-role {
+            color: #ff6268;
+            font-weight: bold;
+        }
+
+
+        /* BIZTONSÁGI INFORMÁCIÓ */
+
+        .admin-security-info {
+            background: #f5f5f5;
+            border-left: 5px solid #d71920;
+            border-radius: 6px;
+            padding: 25px;
+        }
+
+        .admin-security-info h4 {
+            color: #15151e;
+            margin-bottom: 10px;
+        }
+
+        .admin-security-info p {
+            color: #555555;
+            margin-bottom: 0;
+        }
+
+
+        /* RESZPONZÍV MEGJELENÉS */
+
+        @media screen and (max-width: 1000px) {
+
+            .admin-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .admin-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media screen and (max-width: 600px) {
+
+            .admin-hero {
+                padding: 25px 20px;
+            }
+
+            .admin-hero h2 {
+                font-size: 25px;
+            }
+
+            .admin-stats-grid {
+                gap: 12px;
+            }
+
+            .admin-stat-card {
+                padding: 20px 10px;
+            }
+
+            .admin-stat-card h2 {
+                font-size: 25px;
+            }
+
+            .admin-stat-card p {
+                font-size: 12px;
+            }
+
+            .admin-stat-card i {
+                font-size: 23px;
+            }
+
+            .admin-section {
+                padding: 18px;
+            }
+
+            .admin-section h3 {
+                font-size: 21px;
+            }
+
+            .admin-actions-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .admin-system-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-system-info {
+                padding: 20px;
+            }
+
+            .admin-message-header {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
 </head>
+
 <body class="is-preload">
+
 <div id="page-wrapper">
-<div th:replace="~{menu :: menu}"></div>
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+
+    <!-- FŐ TARTALOM -->
+
     <section id="main">
-    <div class="container">
-        <article class="box page-content">
-<hr>
-<h1>Admin page</h1>
-<p>This page can only be seen by ADMIN.</p>
-<p>Admin:<strong sec:authentication="name"></strong></p>
-        </article>
-    </div>
+
+        <div class="container">
+
+            <article class="box page-content">
+
+
+                <!-- ADMINISZTRÁTORI FEJLÉC -->
+
+                <div class="admin-hero">
+
+                    <div class="admin-label">
+                        F1 RACE CENTER · ADMIN CONTROL PANEL
+                    </div>
+
+                    <h2>
+
+                        <i class="fas fa-shield-alt"></i>
+
+                        Adminisztrátori vezérlőpult
+
+                    </h2>
+
+                    <p>
+
+                        Üdvözlünk,
+
+                        <span class="admin-username"
+                              sec:authentication="name">
+                            admin
+                        </span>!
+
+                    </p>
+
+                    <p>
+                        Az alkalmazás központi kezelőfelülete,
+                        ahol áttekintheted a rendszer adatait
+                        és kezelheted a rendelkezésre álló funkciókat.
+                    </p>
+
+                    <div class="admin-date">
+
+                        <i class="fas fa-clock"></i>
+
+                        Oldal betöltésének időpontja:
+
+                        <span th:text="${#temporals.format(
+                            aktualisIdo,
+                            'yyyy. MM. dd. HH:mm:ss'
+                        )}">
+                            2026. 12. 05. 12:00:00
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATISZTIKÁK -->
+
+                <div class="admin-stats-grid">
+
+
+                    <!-- PILÓTÁK -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-users"></i>
+
+                        <h2 th:text="${pilotakSzama}">0</h2>
+
+                        <p>Pilóták</p>
+
+                    </div>
+
+
+                    <!-- NAGYDÍJAK -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-flag-checkered"></i>
+
+                        <h2 th:text="${nagydijakSzama}">0</h2>
+
+                        <p>Nagydíjak</p>
+
+                    </div>
+
+
+                    <!-- VERSENYEREDMÉNYEK -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-trophy"></i>
+
+                        <h2 th:text="${eredmenyekSzama}">0</h2>
+
+                        <p>Versenyeredmények</p>
+
+                    </div>
+
+
+                    <!-- ÜZENETEK -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-envelope"></i>
+
+                        <h2 th:text="${uzenetekSzama}">0</h2>
+
+                        <p>Beérkezett üzenetek</p>
+
+                    </div>
+
+
+                    <!-- FELHASZNÁLÓK -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-user-circle"></i>
+
+                        <h2 th:text="${felhasznalokSzama}">0</h2>
+
+                        <p>Regisztrált felhasználók</p>
+
+                    </div>
+
+
+                    <!-- JOGOSULTSÁG -->
+
+                    <div class="admin-stat-card">
+
+                        <i class="fas fa-user-shield"></i>
+
+                        <h2>ADMIN</h2>
+
+                        <p>Aktuális jogosultság</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- GYORSMŰVELETEK -->
+
+                <div class="admin-section">
+
+                    <h3>Gyorsműveletek</h3>
+
+                    <p class="admin-section-description">
+                        A legfontosabb adminisztrációs
+                        és adatkezelési funkciók közvetlen elérése.
+                    </p>
+
+                    <div class="admin-actions-grid">
+
+
+                        <!-- CRUD -->
+
+                        <a th:href="@{/crud}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-users-cog"></i>
+
+                            <h4>Pilóták kezelése</h4>
+
+                            <p>
+                                A meglévő pilóták megtekintése,
+                                módosítása és törlése.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+
+                        <!-- ÚJ PILÓTA -->
+
+                        <a th:href="@{/crud/uj}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-user-plus"></i>
+
+                            <h4>Új pilóta</h4>
+
+                            <p>
+                                Új pilóta adatainak rögzítése
+                                a MySQL-adatbázisban.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+
+                        <!-- ÜZENETEK -->
+
+                        <a th:href="@{/messages}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-envelope-open-text"></i>
+
+                            <h4>Üzenetek</h4>
+
+                            <p>
+                                A kapcsolatfelvételi űrlapon
+                                beérkezett üzenetek megtekintése.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+
+                        <!-- DIAGRAMOK -->
+
+                        <a th:href="@{/diagram}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-chart-bar"></i>
+
+                            <h4>Diagramok</h4>
+
+                            <p>
+                                Interaktív Forma–1-es
+                                statisztikák és grafikonok.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+
+                        <!-- ADATBÁZIS -->
+
+                        <a th:href="@{/adatbazis}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-database"></i>
+
+                            <h4>Adatbázis</h4>
+
+                            <p>
+                                Pilóták, nagydíjak és
+                                versenyeredmények böngészése.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+
+                        <!-- REST API -->
+
+                        <a th:href="@{/rest}"
+                           class="admin-action-card">
+
+                            <i class="fas fa-code"></i>
+
+                            <h4>REST API</h4>
+
+                            <p>
+                                REST API-végpontok dokumentációja
+                                és interaktív lekérdezése.
+                            </p>
+
+                            <span class="admin-action-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LEGUTÓBBI ÜZENETEK -->
+
+                <div class="admin-section">
+
+                    <h3>
+
+                        <i class="fas fa-envelope"></i>
+
+                        Legutóbbi üzenetek
+
+                    </h3>
+
+                    <p class="admin-section-description">
+                        A kapcsolatfelvételi űrlapon keresztül
+                        érkezett öt legfrissebb üzenet.
+                    </p>
+
+
+                    <!-- ÜRES LISTA -->
+
+                    <div class="admin-empty-messages"
+                         th:if="${#lists.isEmpty(legutobbiUzenetek)}">
+
+                        <i class="fas fa-inbox"></i>
+
+                        <p>
+                            Még nem érkezett egyetlen üzenet sem.
+                        </p>
+
+                    </div>
+
+
+                    <!-- ÜZENETEK LISTÁJA -->
+
+                    <div class="admin-message-card"
+                         th:each="message : ${legutobbiUzenetek}">
+
+                        <div class="admin-message-header">
+
+                            <span class="admin-message-subject"
+                                  th:text="${message.subject}">
+
+                                Üzenet tárgya
+
+                            </span>
+
+                            <span class="admin-message-date">
+
+                                <i class="fas fa-clock"></i>
+
+                                <span th:text="${#temporals.format(
+                                    message.createdAt,
+                                    'yyyy. MM. dd. HH:mm:ss'
+                                )}">
+
+                                    2026. 12. 05. 12:00:00
+
+                                </span>
+
+                            </span>
+
+                        </div>
+
+                        <div class="admin-message-sender">
+
+                            <i class="fas fa-user"></i>
+
+                            <span th:text="${message.name}">
+                                Feladó neve
+                            </span>
+
+                        </div>
+
+                        <p class="admin-message-content"
+                           th:text="${message.content}">
+
+                            Az üzenet tartalma.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- ÖSSZES ÜZENET -->
+
+                    <div class="admin-message-actions">
+
+                        <a th:href="@{/messages}"
+                           class="admin-btn">
+
+                            <i class="fas fa-envelope"></i>
+
+                            Összes üzenet megtekintése
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RENDSZERINFORMÁCIÓK -->
+
+                <div class="admin-system-info">
+
+                    <h3>
+
+                        <i class="fas fa-server"></i>
+
+                        Rendszerinformációk
+
+                    </h3>
+
+                    <div class="admin-system-grid">
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Alkalmazás
+                            </span>
+
+                            <span class="admin-system-value">
+                                F1 Race Center
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Backend
+                            </span>
+
+                            <span class="admin-system-value">
+                                Spring Boot
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Programozási nyelv
+                            </span>
+
+                            <span class="admin-system-value">
+                                Java 25
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Adatbázis
+                            </span>
+
+                            <span class="admin-system-value">
+                                MySQL
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                ORM
+                            </span>
+
+                            <span class="admin-system-value">
+                                Spring Data JPA
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Sablonmotor
+                            </span>
+
+                            <span class="admin-system-value">
+                                Thymeleaf
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Biztonság
+                            </span>
+
+                            <span class="admin-system-value">
+                                Spring Security
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Diagramok
+                            </span>
+
+                            <span class="admin-system-value">
+                                Chart.js
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                API adatformátuma
+                            </span>
+
+                            <span class="admin-system-value">
+                                JSON
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Bejelentkezett felhasználó
+                            </span>
+
+                            <span class="admin-system-value"
+                                  sec:authentication="name">
+
+                                admin
+
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Jogosultság
+                            </span>
+
+                            <span class="admin-system-role">
+                                ADMIN
+                            </span>
+
+                        </div>
+
+                        <div class="admin-system-row">
+
+                            <span class="admin-system-label">
+                                Hozzáférés
+                            </span>
+
+                            <span class="admin-system-value">
+                                Védett adminisztráció
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BIZTONSÁGI TÁJÉKOZTATÁS -->
+
+                <div class="admin-security-info">
+
+                    <h4>
+
+                        <i class="fas fa-lock"></i>
+
+                        Védett adminisztrátori terület
+
+                    </h4>
+
+                    <p>
+                        Ez az oldal kizárólag ADMIN szerepkörrel
+                        rendelkező felhasználók számára érhető el.
+                        A hozzáférést a Spring Security
+                        jogosultságkezelő rendszere biztosítja.
+                        Az adatbázist módosító műveletek
+                        adminisztrátori jogosultságot igényelnek.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
     </section>
+
+
+    <!-- LÁBLÉC -->
+
     <footer th:replace="~{menu :: footer}"></footer>
 
 </div>
 
+
+<!-- EREDETI SABLON JAVASCRIPT -->
+
 <script th:src="@{/assets/js/jquery.min.js}"></script>
+
 <script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+
 <script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+
 <script th:src="@{/assets/js/browser.min.js}"></script>
+
 <script th:src="@{/assets/js/breakpoints.min.js}"></script>
+
 <script th:src="@{/assets/js/util.js}"></script>
+
 <script th:src="@{/assets/js/main.js}"></script>
+
 </body>
 </html>
