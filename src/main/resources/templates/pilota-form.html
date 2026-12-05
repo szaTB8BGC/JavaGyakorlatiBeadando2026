@@ -1,0 +1,548 @@
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <title th:text="${oldalCim + ' - F1 Race Center'}">
+        Pilóta kezelése - F1 Race Center
+    </title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/f1-theme.css}"/>
+
+    <style>
+
+        .form-hero {
+            background: #15151e;
+            color: white;
+            padding: 45px 35px;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-hero h2 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .form-hero p {
+            color: #dddddd;
+            margin-bottom: 0;
+        }
+
+        .admin-label {
+            display: inline-block;
+            background: #d71920;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .form-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 35px;
+            background: white;
+            border: 1px solid #dddddd;
+            border-top: 5px solid #d71920;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .form-container h3 {
+            color: #15151e;
+            font-size: 26px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #15151e;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            background: #fafafa;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d71920;
+            box-shadow: 0 0 0 1px #d71920;
+        }
+
+        .form-group input[readonly] {
+            background: #eeeeee;
+            color: #777777;
+            cursor: not-allowed;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .required {
+            color: #d71920;
+        }
+
+        .form-hint {
+            color: #777777;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #dddddd;
+        }
+
+        .save-button {
+            background: #d71920;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 14px 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background: #ad1117;
+        }
+
+        .cancel-button {
+            display: inline-block;
+            background: #666666;
+            color: white !important;
+            padding: 14px 28px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .cancel-button:hover {
+            background: #444444;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border: 1px solid #ef9a9a;
+            border-left: 5px solid #d71920;
+            color: #b71c1c;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .error-message ul {
+            margin-bottom: 0;
+            padding-left: 25px;
+        }
+
+        .error-message strong {
+            color: #b71c1c;
+        }
+
+        .info-box {
+            margin-top: 25px;
+            background: #f5f5f5;
+            border-left: 5px solid #d71920;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        @media screen and (max-width: 600px) {
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .form-hero {
+                padding: 30px 20px;
+            }
+
+            .form-hero h2 {
+                font-size: 28px;
+            }
+
+            .form-buttons {
+                flex-direction: column-reverse;
+            }
+
+            .save-button,
+            .cancel-button {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- FŐ TARTALOM -->
+
+    <section id="main">
+
+        <div class="container">
+
+            <article class="box page-content">
+
+                <!-- OLDAL FEJLÉCE -->
+
+                <div class="form-hero">
+
+                    <span class="admin-label">
+
+                        <i class="fas fa-shield-alt"></i>
+
+                        ADMINISZTRÁTOR
+
+                    </span>
+
+                    <h2 th:text="${oldalCim}">
+                        Pilóta kezelése
+                    </h2>
+
+                    <p th:if="${pilota.az == null}">
+                        Új Forma–1-es versenyző
+                        hozzáadása az adatbázishoz.
+                    </p>
+
+                    <p th:if="${pilota.az != null}">
+                        A kiválasztott versenyző
+                        adatainak módosítása.
+                    </p>
+
+                </div>
+
+                <!-- ŰRLAP -->
+
+                <div class="form-container">
+
+                    <h3>
+
+                        <i class="fas fa-user-edit"></i>
+
+                        Pilóta adatai
+
+                    </h3>
+
+                    <!-- VALIDÁCIÓS HIBÁK -->
+
+                    <div class="error-message"
+                         role="alert"
+                         th:if="${errors != null}">
+
+                        <strong>
+                            Kérjük, javítsd az alábbi hibákat:
+                        </strong>
+
+                        <ul>
+
+                            <li th:each="error : ${errors}"
+                                th:text="${error}">
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <form th:action="@{/crud/mentes}"
+                          method="post">
+
+                        <!-- REJTETT AZONOSÍTÓ -->
+
+                        <input type="hidden"
+                               name="az"
+                               th:if="${pilota.az != null}"
+                               th:value="${pilota.az}"/>
+
+                        <!-- AZONOSÍTÓ MEGJELENÍTÉSE -->
+
+                        <div class="form-group"
+                             th:if="${pilota.az != null}">
+
+                            <label for="displayId">
+                                Azonosító
+                            </label>
+
+                            <input type="text"
+                                   id="displayId"
+                                   th:value="${pilota.az}"
+                                   readonly/>
+
+                            <div class="form-hint">
+                                Az egyedi azonosító
+                                nem módosítható.
+                            </div>
+
+                        </div>
+
+                        <!-- NÉV -->
+
+                        <div class="form-group">
+
+                            <label for="nev">
+
+                                Pilóta neve
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="nev"
+                                   name="nev"
+                                   th:value="${pilota.nev}"
+                                   placeholder="Add meg a pilóta nevét"
+                                   minlength="2"
+                                   maxlength="100"
+                                   required/>
+
+                        </div>
+
+                        <div class="form-row">
+
+                            <!-- NEM -->
+
+                            <div class="form-group">
+
+                                <label for="nem">
+
+                                    Nem
+
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <select id="nem"
+                                        name="nem"
+                                        required>
+
+                                    <option value="">
+                                        Válassz nemet
+                                    </option>
+
+                                    <option value="F"
+                                            th:selected="${pilota.nem == 'F'}">
+                                        Férfi
+                                    </option>
+
+                                    <option value="N"
+                                            th:selected="${pilota.nem == 'N'}">
+                                        Nő
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- SZÜLETÉSI DÁTUM -->
+
+                            <div class="form-group">
+
+                                <label for="szuldat">
+                                    Születési dátum
+                                </label>
+
+                                <input type="date"
+                                       id="szuldat"
+                                       name="szuldat"
+                                       min="1800-01-01"
+                                       th:max="${T(java.time.LocalDate).now()}"
+                                       th:value="${szuldatInput != null
+                                           ? szuldatInput
+                                           : pilota.szuldat}"/>
+
+                                <div class="form-hint">
+                                    Opcionális mező.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- NEMZETISÉG -->
+
+                        <div class="form-group">
+
+                            <label for="nemzet">
+
+                                Nemzetiség
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="nemzet"
+                                   name="nemzet"
+                                   th:value="${pilota.nemzet}"
+                                   placeholder="Például: magyar"
+                                   minlength="2"
+                                   maxlength="50"
+                                   required/>
+
+                        </div>
+
+                        <!-- GOMBOK -->
+
+                        <div class="form-buttons">
+
+                            <a th:href="@{/crud}"
+                               class="cancel-button">
+
+                                <i class="fas fa-arrow-left"></i>
+
+                                Mégse
+
+                            </a>
+
+                            <button type="submit"
+                                    class="save-button">
+
+                                <i class="fas fa-save"></i>
+
+                                <span th:text="${pilota.az == null
+                                    ? 'Pilóta hozzáadása'
+                                    : 'Módosítások mentése'}">
+                                    Mentés
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- INFORMÁCIÓ -->
+
+                    <div class="info-box">
+
+                        <p th:if="${pilota.az == null}">
+
+                            <i class="fas fa-info-circle"></i>
+
+                            Az új pilóta egyedi azonosítóját
+                            a MySQL-adatbázis automatikusan
+                            generálja.
+
+                        </p>
+
+                        <p th:if="${pilota.az != null}">
+
+                            <i class="fas fa-info-circle"></i>
+
+                            A módosítások mentése után
+                            az új adatok az adatbázisoldalon
+                            és a kapcsolódó statisztikákban
+                            is megjelennek.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LÁBLÉC -->
+
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+</body>
+</html>

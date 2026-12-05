@@ -1,0 +1,808 @@
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <title>Pilóták kezelése - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/f1-theme.css}"/>
+
+    <style>
+
+        /* OLDAL FEJLÉCE */
+
+        .crud-hero {
+            background: #15151e;
+            color: white;
+            padding: 45px 35px;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .crud-hero h2 {
+            color: white;
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .crud-hero p {
+            color: #dddddd;
+            margin-bottom: 0;
+            font-size: 17px;
+        }
+
+        .admin-label {
+            display: inline-block;
+            background: #d71920;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* ESZKÖZTÁR */
+
+        .crud-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .pilot-count {
+            background: white;
+            border: 1px solid #dddddd;
+            border-left: 5px solid #d71920;
+            border-radius: 6px;
+            padding: 20px 30px;
+        }
+
+        .pilot-count strong {
+            color: #d71920;
+            font-size: 35px;
+        }
+
+        .pilot-count p {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .add-button {
+            display: inline-block;
+            background: #d71920;
+            color: white !important;
+            padding: 14px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .add-button:hover {
+            background: #ad1117;
+            transform: translateY(-2px);
+        }
+
+        /* KERESŐ */
+
+        .search-container {
+            margin-bottom: 25px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        .search-info {
+            color: #777777;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* TÁBLÁZAT */
+
+        .table-wrapper {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 700px;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+        }
+
+        .crud-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+            min-width: 800px;
+        }
+
+        .crud-table th {
+            position: sticky;
+            top: 0;
+            background: #15151e;
+            color: white;
+            text-align: left;
+            padding: 15px;
+            z-index: 1;
+        }
+
+        .crud-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dddddd;
+            vertical-align: middle;
+        }
+
+        .crud-table tbody tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        .crud-table tbody tr:hover {
+            background: #fff0f0;
+        }
+
+        .pilot-name {
+            color: #15151e;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        /* MÓDOSÍTÁS GOMB */
+
+        .edit-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #2563eb;
+            color: white !important;
+            padding: 9px 14px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .edit-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* TÖRLÉS GOMB */
+
+        .delete-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #d71920;
+            color: white;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .delete-button:hover {
+            background: #ad1117;
+        }
+
+        /* VISSZAJELZÉSEK */
+
+        .success-message {
+            background: #e8f5e9;
+            border: 1px solid #81c784;
+            border-left: 5px solid #2e7d32;
+            color: #1b5e20;
+            padding: 18px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border: 1px solid #ef9a9a;
+            border-left: 5px solid #d71920;
+            color: #b71c1c;
+            padding: 18px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .info-box {
+            margin-top: 30px;
+            background: #f5f5f5;
+            border-left: 5px solid #d71920;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        .info-box h3 {
+            color: #15151e;
+            margin-bottom: 15px;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+        }
+
+        /* TÖRLÉSI MEGERŐSÍTŐ ABLAK */
+
+        .delete-dialog {
+            border: none;
+            border-radius: 10px;
+            padding: 0;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .delete-dialog::backdrop {
+            background: rgba(0,0,0,0.65);
+        }
+
+        .dialog-header {
+            background: #15151e;
+            color: white;
+            padding: 25px;
+            border-bottom: 5px solid #d71920;
+        }
+
+        .dialog-header h3 {
+            color: white;
+            margin: 0;
+        }
+
+        .dialog-content {
+            padding: 25px;
+            background: white;
+        }
+
+        .dialog-content p {
+            margin-bottom: 15px;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .cancel-button {
+            background: #666666;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancel-button:hover {
+            background: #444444;
+        }
+
+        .confirm-button {
+            background: #d71920;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* MOBIL MEGJELENÉS */
+
+        @media screen and (max-width: 600px) {
+
+            .crud-hero {
+                padding: 30px 20px;
+            }
+
+            .crud-hero h2 {
+                font-size: 28px;
+            }
+
+            .crud-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .add-button {
+                text-align: center;
+            }
+
+            .pilot-count {
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- FŐ TARTALOM -->
+
+    <section id="main">
+
+        <div class="container">
+
+            <article class="box page-content">
+
+                <!-- OLDAL FEJLÉCE -->
+
+                <div class="crud-hero">
+
+                    <span class="admin-label">
+
+                        <i class="fas fa-shield-alt"></i>
+                        ADMINISZTRÁTOR
+
+                    </span>
+
+                    <h2>
+                        <i class="fas fa-users-cog"></i>
+                        Pilóták kezelése
+                    </h2>
+
+                    <p>
+                        Forma–1-es versenyzők hozzáadása,
+                        módosítása és törlése.
+                    </p>
+
+                </div>
+
+                <!-- SIKERES MŰVELET -->
+
+                <div class="success-message"
+                     role="status"
+                     th:if="${success != null}"
+                     th:text="${success}">
+                </div>
+
+                <!-- SIKERTELEN MŰVELET -->
+
+                <div class="error-message"
+                     role="alert"
+                     th:if="${error != null}"
+                     th:text="${error}">
+                </div>
+
+                <!-- ESZKÖZTÁR -->
+
+                <div class="crud-toolbar">
+
+                    <div class="pilot-count">
+
+                        <strong th:text="${pilotakSzama}">
+                            0
+                        </strong>
+
+                        <p>Tárolt pilóta</p>
+
+                    </div>
+
+                    <a th:href="@{/crud/uj}"
+                       class="add-button">
+
+                        <i class="fas fa-plus"></i>
+
+                        Új pilóta hozzáadása
+
+                    </a>
+
+                </div>
+
+                <!-- KERESŐ -->
+
+                <div class="search-container">
+
+                    <input type="text"
+                           id="pilotSearch"
+                           placeholder="Keresés név, azonosító vagy nemzetiség alapján..."
+                           oninput="filterPilots()"/>
+
+                    <div class="search-info">
+
+                        Megjelenített pilóták:
+
+                        <strong id="visibleCount"
+                                th:text="${pilotakSzama}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- ÜRES ADATBÁZIS -->
+
+                <div class="empty-message"
+                     th:if="${#lists.isEmpty(pilotak)}">
+
+                    <h3>Nincs megjeleníthető pilóta.</h3>
+
+                    <p>
+                        Az Új pilóta hozzáadása gombbal
+                        hozhatsz létre rekordot.
+                    </p>
+
+                </div>
+
+                <!-- PILÓTÁK TÁBLÁZATA -->
+
+                <div class="table-wrapper"
+                     th:unless="${#lists.isEmpty(pilotak)}">
+
+                    <table class="crud-table">
+
+                        <thead>
+
+                        <tr>
+
+                            <th>Azonosító</th>
+
+                            <th>Név</th>
+
+                            <th>Nem</th>
+
+                            <th>Születési dátum</th>
+
+                            <th>Nemzetiség</th>
+
+                            <th>Műveletek</th>
+
+                        </tr>
+
+                        </thead>
+
+                        <tbody id="pilotTable">
+
+                        <tr th:each="pilota : ${pilotak}">
+
+                            <td th:text="${pilota.az}">
+                            </td>
+
+                            <td class="pilot-name"
+                                th:text="${pilota.nev}">
+                            </td>
+
+                            <td th:text="${pilota.nem == 'F'
+                                ? 'Férfi'
+                                : (pilota.nem == 'N'
+                                ? 'Nő' : 'Ismeretlen')}">
+                            </td>
+
+                            <td th:text="${pilota.szuldat != null
+                                ? #temporals.format(
+                                    pilota.szuldat,
+                                    'yyyy.MM.dd.')
+                                : '-'}">
+                            </td>
+
+                            <td th:text="${pilota.nemzet}">
+                            </td>
+
+                            <!-- MŰVELETEK -->
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <!-- SZERKESZTÉS -->
+
+                                    <a class="edit-button"
+                                       th:href="@{/crud/szerkesztes/{az}
+                                       (az=${pilota.az})}">
+
+                                        <i class="fas fa-edit"></i>
+
+                                        Szerkesztés
+
+                                    </a>
+
+                                    <!-- TÖRLÉS -->
+
+                                    <form method="post"
+                                          th:action="@{/crud/torles/{az}
+                                          (az=${pilota.az})}">
+
+                                        <button type="button"
+                                                class="delete-button"
+                                                th:attr="data-name=${pilota.nev}"
+                                                onclick="openDeleteDialog(this)">
+
+                                            <i class="fas fa-trash"></i>
+
+                                            Törlés
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- NINCS KERESÉSI TALÁLAT -->
+
+                <div id="noResults"
+                     class="empty-message"
+                     style="display: none;">
+
+                    Nem található a keresésnek megfelelő pilóta.
+
+                </div>
+
+                <!-- INFORMÁCIÓ -->
+
+                <div class="info-box">
+
+                    <h3>
+
+                        <i class="fas fa-info-circle"></i>
+
+                        Adatkezelési információk
+
+                    </h3>
+
+                    <p>
+                        A CRUD műveletek kizárólag
+                        adminisztrátori jogosultsággal
+                        végezhetők el.
+                        Azok a pilóták, akikhez
+                        versenyeredmények tartoznak,
+                        az adatbázis integritásának
+                        megőrzése érdekében nem törölhetők.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- TÖRLÉSI MEGERŐSÍTŐ ABLAK -->
+
+    <dialog id="deleteDialog"
+            class="delete-dialog">
+
+        <div class="dialog-header">
+
+            <h3>
+
+                <i class="fas fa-exclamation-triangle"></i>
+
+                Pilóta törlése
+
+            </h3>
+
+        </div>
+
+        <div class="dialog-content">
+
+            <p>
+                Biztosan törölni szeretnéd
+                a következő pilótát?
+            </p>
+
+            <p>
+
+                <strong id="deletePilotName"></strong>
+
+            </p>
+
+            <p>
+                Ez a művelet nem vonható vissza.
+            </p>
+
+            <div class="dialog-buttons">
+
+                <button type="button"
+                        class="cancel-button"
+                        onclick="closeDeleteDialog()">
+
+                    Mégse
+
+                </button>
+
+                <button type="button"
+                        class="confirm-button"
+                        onclick="confirmDelete()">
+
+                    <i class="fas fa-trash"></i>
+
+                    Törlés megerősítése
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <!-- LÁBLÉC -->
+
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- EREDETI SABLON JAVASCRIPT -->
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+<!-- SAJÁT JAVASCRIPT -->
+
+<script>
+
+    // Pilóták keresése
+
+    function filterPilots() {
+
+        const searchValue = document
+            .getElementById('pilotSearch')
+            .value
+            .toLowerCase()
+            .trim();
+
+        const rows = document
+            .querySelectorAll('#pilotTable tr');
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const text = row.textContent.toLowerCase();
+
+            const matches = text.includes(searchValue);
+
+            row.style.display = matches ? '' : 'none';
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        document.getElementById('visibleCount')
+            .textContent = visibleCount;
+
+        document.getElementById('noResults')
+            .style.display =
+            visibleCount === 0 && rows.length > 0
+                ? 'block'
+                : 'none';
+
+    }
+
+
+    // Törlési megerősítés
+
+    let selectedDeleteForm = null;
+
+
+    function openDeleteDialog(button) {
+
+        selectedDeleteForm = button.closest('form');
+
+        document.getElementById('deletePilotName')
+            .textContent = button.dataset.name;
+
+        document.getElementById('deleteDialog')
+            .showModal();
+
+    }
+
+
+    function closeDeleteDialog() {
+
+        document.getElementById('deleteDialog')
+            .close();
+
+        selectedDeleteForm = null;
+
+    }
+
+
+    function confirmDelete() {
+
+        if (selectedDeleteForm) {
+
+            const form = selectedDeleteForm;
+
+            closeDeleteDialog();
+
+            form.requestSubmit();
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>

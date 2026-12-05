@@ -9,7 +9,9 @@
         <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li>
         <li sec:authorize="isAuthenticated()"><a th:href="@{/messages}">Üzenetek</a></li>
         <li><a th:href="@{/diagram}">Diagram</a></li>
-        <li sec:authorize="hasRole('ADMIN')"><a href="#">CRUD</a></li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/crud}">CRUD</a>
+        </li>
         <li><a href="#">REST</a></li>
         <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
         <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Bejelentkezés</a></li>

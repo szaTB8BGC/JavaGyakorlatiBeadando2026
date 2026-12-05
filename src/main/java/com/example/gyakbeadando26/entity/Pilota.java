@@ -1,11 +1,7 @@
 
 package com.example.gyakbeadando26.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
 @Entity
@@ -13,6 +9,7 @@ import java.time.LocalDate;
 public class Pilota {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "az")
     private Integer az;
 
@@ -33,6 +30,7 @@ public class Pilota {
 
     public Pilota(Integer az, String nev, String nem,
                   LocalDate szuldat, String nemzet) {
+
         this.az = az;
         this.nev = nev;
         this.nem = nem;
