@@ -56,6 +56,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/admin").hasRole("ADMIN")
                         .requestMatchers("/kapcsolat").permitAll()
                         .requestMatchers("/messages").authenticated()
+                        .requestMatchers("/diagram").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

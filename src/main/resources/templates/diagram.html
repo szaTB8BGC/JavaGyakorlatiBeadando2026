@@ -1,0 +1,810 @@
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <title>Diagramok - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/f1-theme.css}"/>
+
+    <!-- Chart.js könyvtár -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <style>
+
+        .diagram-hero {
+            background: #15151e;
+            color: white;
+            padding: 45px 35px;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            margin-bottom: 35px;
+        }
+
+        .diagram-hero h2 {
+            color: white;
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .diagram-hero p {
+            color: #dddddd;
+            margin-bottom: 0;
+            font-size: 17px;
+        }
+
+        /* Statisztikai kártyák */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #dddddd;
+            border-top: 5px solid #d71920;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-card i {
+            color: #d71920;
+            font-size: 25px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            color: #d71920;
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #15151e;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        /* Diagramok */
+
+        .chart-card {
+            background: white;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .chart-card h3 {
+            color: #15151e;
+            font-size: 25px;
+            border-left: 5px solid #d71920;
+            padding-left: 15px;
+            margin-bottom: 15px;
+        }
+
+        .chart-description {
+            color: #666666;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 420px;
+        }
+
+        .pie-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 450px;
+            margin: auto;
+        }
+
+        .chart-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-top: 1px solid #eeeeee;
+            margin-top: 25px;
+            padding-top: 20px;
+        }
+
+        .chart-source {
+            color: #777777;
+            font-size: 13px;
+        }
+
+        .download-button {
+            background: #d71920;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .download-button:hover {
+            background: #ad1117;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            border-left: 5px solid #d71920;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        .info-box h3 {
+            color: #15151e;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+        }
+
+        /* Mobil megjelenés */
+
+        @media screen and (max-width: 800px) {
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .chart-card {
+                padding: 18px;
+            }
+
+            .chart-container {
+                height: 350px;
+            }
+
+            .pie-container {
+                height: 380px;
+            }
+
+            .diagram-hero {
+                padding: 30px 20px;
+            }
+
+            .diagram-hero h2 {
+                font-size: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- FŐ TARTALOM -->
+
+    <section id="main">
+
+        <div class="container">
+
+            <article class="box page-content">
+
+                <!-- OLDAL FEJLÉCE -->
+
+                <div class="diagram-hero">
+
+                    <h2>
+                        <i class="fas fa-chart-bar"></i>
+                        Forma–1 statisztikák
+                    </h2>
+
+                    <p>
+                        Történelmi versenyeredmények,
+                        pilóták és nagydíjak
+                        interaktív diagramokon.
+                    </p>
+
+                </div>
+
+                <!-- STATISZTIKAI KÁRTYÁK -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-users"></i>
+
+                        <h2 th:text="${pilotakSzama}">0</h2>
+
+                        <p>Pilóta</p>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-flag-checkered"></i>
+
+                        <h2 th:text="${nagydijakSzama}">0</h2>
+
+                        <p>Nagydíj</p>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-trophy"></i>
+
+                        <h2 th:text="${eredmenyekSzama}">0</h2>
+
+                        <p>Versenyeredmény</p>
+
+                    </div>
+
+                </div>
+
+                <!-- 1. OSZLOPDIAGRAM -->
+
+                <div class="chart-card">
+
+                    <h3>A legsikeresebb pilóták (1950–1960)</h3>
+
+                    <p class="chart-description">
+                        A tíz legtöbb első helyezést elérő
+                        versenyző az adatbázisban található
+                        történelmi versenyeredmények alapján.
+                    </p>
+
+                    <div class="chart-container">
+
+                        <canvas id="winsChart"></canvas>
+
+                    </div>
+
+                    <div class="chart-footer">
+
+                        <span class="chart-source">
+                            Forrás: eredmeny és pilota táblák
+                        </span>
+
+                        <button type="button"
+                                class="download-button"
+                                onclick="downloadChart(
+                                    winsChart,
+                                    'pilotak-gyozelmei')">
+
+                            <i class="fas fa-download"></i>
+                            Diagram mentése
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- 2. KÖRDIAGRAM -->
+
+                <div class="chart-card">
+
+                    <h3>Pilóták nemzetiség szerinti megoszlása</h3>
+
+                    <p class="chart-description">
+                        A versenyzők megoszlása nemzetiség szerint.
+                        A kisebb létszámú nemzetiségek az
+                        Egyéb kategóriában szerepelnek.
+                    </p>
+
+                    <div class="pie-container">
+
+                        <canvas id="nationalityChart"></canvas>
+
+                    </div>
+
+                    <div class="chart-footer">
+
+                        <span class="chart-source">
+                            Forrás: pilota tábla
+                        </span>
+
+                        <button type="button"
+                                class="download-button"
+                                onclick="downloadChart(
+                                    nationalityChart,
+                                    'pilotak-nemzetisege')">
+
+                            <i class="fas fa-download"></i>
+                            Diagram mentése
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- 3. VONALDIAGRAM -->
+
+                <div class="chart-card">
+
+                    <h3>Nagydíjak száma évenként (1950–2006)</h3>
+
+                    <p class="chart-description">
+                        Az egyes években megrendezett,
+                        adatbázisban szereplő Forma–1-es
+                        nagydíjak száma.
+                    </p>
+
+                    <div class="chart-container">
+
+                        <canvas id="racesChart"></canvas>
+
+                    </div>
+
+                    <div class="chart-footer">
+
+                        <span class="chart-source">
+                            Forrás: gp tábla
+                        </span>
+
+                        <button type="button"
+                                class="download-button"
+                                onclick="downloadChart(
+                                    racesChart,
+                                    'nagydijak-evenkent')">
+
+                            <i class="fas fa-download"></i>
+                            Diagram mentése
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMÁCIÓ -->
+
+                <div class="info-box">
+
+                    <h3>
+                        <i class="fas fa-info-circle"></i>
+                        Az adatokról
+                    </h3>
+
+                    <p>
+                        A diagramok adatai közvetlenül a
+                        MySQL-adatbázisból származnak.
+                        Az alkalmazás Spring Data JPA
+                        Repository interfészek segítségével
+                        végzi az adatok összesítését,
+                        a vizualizációért pedig a Chart.js
+                        JavaScript-könyvtár felelős.
+                        A részletes versenyeredmények
+                        1950–1960 közötti időszakot fednek le.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LÁBLÉC -->
+
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- EREDETI SABLON JAVASCRIPT -->
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+<!-- CHART.JS DIAGRAMOK -->
+
+<script th:inline="javascript">
+
+    // Adatok átvétele a Java Controllerből
+
+    const gyozelemNevek =
+        /*[[${gyozelemNevek}]]*/ [];
+
+    const gyozelemDarabok =
+        /*[[${gyozelemDarabok}]]*/ [];
+
+    const nemzetisegNevek =
+        /*[[${nemzetisegNevek}]]*/ [];
+
+    const nemzetisegDarabok =
+        /*[[${nemzetisegDarabok}]]*/ [];
+
+    const evszamok =
+        /*[[${evszamok}]]*/ [];
+
+    const nagydijDarabok =
+        /*[[${nagydijDarabok}]]*/ [];
+
+
+    // Általános Chart.js beállítások
+
+    Chart.defaults.font.family =
+        'Arial, sans-serif';
+
+    Chart.defaults.font.size = 13;
+
+    Chart.defaults.color = '#444444';
+
+
+    // 1. GYŐZELMEK OSZLOPDIAGRAM
+
+    const winsChart = new Chart(
+
+        document.getElementById('winsChart'),
+
+        {
+
+            type: 'bar',
+
+            data: {
+
+                labels: gyozelemNevek,
+
+                datasets: [{
+
+                    label: 'Győzelmek száma',
+
+                    data: gyozelemDarabok,
+
+                    backgroundColor: '#d71920',
+
+                    borderColor: '#ad1117',
+
+                    borderWidth: 1,
+
+                    borderRadius: 5,
+
+                    hoverBackgroundColor: '#ff4148'
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                indexAxis: 'y',
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: 'Győzelmek száma'
+                        }
+
+                    },
+
+                    y: {
+
+                        grid: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+
+    // 2. NEMZETISÉGEK KÖRDIAGRAM
+
+    const nationalityChart = new Chart(
+
+        document.getElementById('nationalityChart'),
+
+        {
+
+            type: 'pie',
+
+            data: {
+
+                labels: nemzetisegNevek,
+
+                datasets: [{
+
+                    data: nemzetisegDarabok,
+
+                    backgroundColor: [
+
+                        '#d71920',
+                        '#15151e',
+                        '#e67e22',
+                        '#3498db',
+                        '#2ecc71',
+                        '#9b59b6',
+                        '#f1c40f',
+                        '#16a085',
+                        '#7f8c8d',
+                        '#bdc3c7'
+
+                    ],
+
+                    borderColor: '#ffffff',
+
+                    borderWidth: 2,
+
+                    hoverOffset: 12
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'bottom',
+
+                        labels: {
+                            padding: 20
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                const total =
+                                    context.dataset.data.reduce(
+                                        (a, b) => a + b, 0
+                                    );
+
+                                const value =
+                                    context.parsed;
+
+                                const percentage = total > 0
+                                    ? ((value / total) * 100)
+                                        .toFixed(1)
+                                    : '0.0';
+
+                                return context.label
+                                    + ': '
+                                    + value
+                                    + ' fő ('
+                                    + percentage
+                                    + '%)';
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+
+    // 3. NAGYDÍJAK VONALDIAGRAM
+
+    const racesChart = new Chart(
+
+        document.getElementById('racesChart'),
+
+        {
+
+            type: 'line',
+
+            data: {
+
+                labels: evszamok,
+
+                datasets: [{
+
+                    label: 'Nagydíjak száma',
+
+                    data: nagydijDarabok,
+
+                    borderColor: '#d71920',
+
+                    backgroundColor:
+                        'rgba(215, 25, 32, 0.12)',
+
+                    borderWidth: 3,
+
+                    fill: true,
+
+                    tension: 0.25,
+
+                    pointRadius: 3,
+
+                    pointHoverRadius: 7,
+
+                    pointBackgroundColor: '#d71920'
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+
+                    mode: 'index',
+
+                    intersect: false
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+
+                            maxTicksLimit: 15
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text: 'Év'
+
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text: 'Nagydíjak száma'
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+
+    // Diagram letöltése PNG-formátumban
+
+    function downloadChart(chart, fileName) {
+
+        const link = document.createElement('a');
+
+        link.href = chart.toBase64Image();
+
+        link.download = fileName + '.png';
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+    }
+
+</script>
+
+</body>
+</html>
