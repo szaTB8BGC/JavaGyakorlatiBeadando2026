@@ -1,0 +1,1450 @@
+
+<!DOCTYPE HTML>
+<html lang="hu"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <title>REST API - F1 Race Center</title>
+
+    <meta charset="utf-8"/>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/main.css}"/>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/f1-theme.css}"/>
+
+    <style>
+
+        /* OLDAL FEJLÉCE */
+
+        .rest-hero {
+            background: #15151e;
+            color: white;
+            padding: 45px 35px;
+            border-bottom: 5px solid #d71920;
+            border-radius: 8px;
+            margin-bottom: 35px;
+        }
+
+        .rest-hero h2 {
+            color: white;
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .rest-hero p {
+            color: #dddddd;
+            margin-bottom: 0;
+            font-size: 17px;
+        }
+
+        .developer-label {
+            color: #ff4148;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        /* STATISZTIKAI KÁRTYÁK */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #dddddd;
+            border-top: 5px solid #d71920;
+            border-radius: 8px;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .stat-card i {
+            color: #d71920;
+            font-size: 25px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            color: #d71920;
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #15151e;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* TARTALMI KÁRTYÁK */
+
+        .api-section {
+            background: white;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .api-section h3 {
+            color: #15151e;
+            font-size: 25px;
+            border-left: 5px solid #d71920;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-description {
+            color: #666666;
+            margin-bottom: 25px;
+        }
+
+        /* API VÉGPONTOK */
+
+        .endpoint {
+            border: 1px solid #dddddd;
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .method {
+            display: inline-block;
+            min-width: 75px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .method-get {
+            background: #198754;
+        }
+
+        .method-post {
+            background: #2563eb;
+        }
+
+        .method-put {
+            background: #d97706;
+        }
+
+        .method-delete {
+            background: #d71920;
+        }
+
+        .endpoint-path {
+            font-family: Consolas, monospace;
+            color: #15151e;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .endpoint-description {
+            color: #666666;
+            margin: 0;
+        }
+
+        .permission {
+            margin-left: auto;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .permission-public {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .permission-admin {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        /* INTERAKTÍV API TESZTELŐ */
+
+        .request-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .request-url {
+            flex: 1;
+            background: #f5f5f5;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            padding: 12px;
+            color: #15151e;
+            font-family: Consolas, monospace;
+            overflow-wrap: anywhere;
+            min-width: 180px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-row input {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        .api-button {
+            background: #d71920;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 22px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .api-button:hover {
+            background: #ad1117;
+        }
+
+        .secondary-button {
+            background: #444444;
+        }
+
+        .secondary-button:hover {
+            background: #222222;
+        }
+
+        .api-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* JSON VÁLASZ */
+
+        .response-box {
+            background: #18181f;
+            color: #eeeeee;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 25px;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #444444;
+        }
+
+        .response-header strong {
+            color: white;
+        }
+
+        .response-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-success {
+            color: #86efac;
+            background: #143522;
+        }
+
+        .status-error {
+            color: #fca5a5;
+            background: #452020;
+        }
+
+        .status-neutral {
+            color: #dddddd;
+            background: #444444;
+        }
+
+        .response-time {
+            color: #aaaaaa;
+            font-size: 13px;
+        }
+
+        .json-output {
+            margin: 0;
+            padding: 25px;
+            background: #18181f;
+            color: #b5df9a;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            max-height: 450px;
+            overflow: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .response-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            border-top: 1px solid #444444;
+        }
+
+        .response-actions button {
+            background: #33333c;
+            color: white;
+            border: 1px solid #555555;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .response-actions button:hover {
+            background: #4a4a55;
+        }
+
+        .response-actions button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* KÓDMINTÁK */
+
+        .code-example {
+            background: #18181f;
+            color: #b5df9a;
+            border-radius: 6px;
+            padding: 20px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+        }
+
+        .example-title {
+            color: #15151e;
+            font-size: 18px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        /* STÁTUSZKÓD TÁBLÁZAT */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+
+        .status-table th {
+            background: #15151e;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .status-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .status-table tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        .code-success {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .code-error {
+            color: #d71920;
+            font-weight: bold;
+        }
+
+        /* INFORMÁCIÓS DOBOZ */
+
+        .info-box {
+            background: #f5f5f5;
+            border-left: 5px solid #d71920;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        .info-box h4 {
+            color: #15151e;
+            margin-bottom: 12px;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+        }
+
+        /* MOBIL MEGJELENÉS */
+
+        @media screen and (max-width: 750px) {
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .rest-hero {
+                padding: 30px 20px;
+            }
+
+            .rest-hero h2 {
+                font-size: 30px;
+            }
+
+            .api-section {
+                padding: 18px;
+            }
+
+            .permission {
+                margin-left: 0;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .api-button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="is-preload">
+
+<div id="page-wrapper">
+
+    <!-- FEJLÉC -->
+
+    <header id="header">
+
+        <div class="logo container">
+
+            <div>
+
+                <h1>
+                    <a th:href="@{/}" id="logo">
+                        F1 Race Center
+                    </a>
+                </h1>
+
+                <p>Forma–1 történeti adatbázis</p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div th:replace="~{menu :: menu}"></div>
+
+    <!-- FŐ TARTALOM -->
+
+    <section id="main">
+
+        <div class="container">
+
+            <article class="box page-content">
+
+                <!-- OLDAL FEJLÉCE -->
+
+                <div class="rest-hero">
+
+                    <div class="developer-label">
+                        F1 RACE CENTER · DEVELOPER API
+                    </div>
+
+                    <h2>
+                        <i class="fas fa-code"></i>
+                        REST API
+                    </h2>
+
+                    <p>
+                        Forma–1-es pilóták adatainak
+                        lekérdezése és kezelése
+                        JSON-formátumban.
+                    </p>
+
+                </div>
+
+                <!-- STATISZTIKÁK -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-users"></i>
+
+                        <h2 th:text="${pilotakSzama}">0</h2>
+
+                        <p>Elérhető pilóta</p>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-network-wired"></i>
+
+                        <h2>5</h2>
+
+                        <p>API-végpont</p>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <i class="fas fa-file-code"></i>
+
+                        <h2>JSON</h2>
+
+                        <p>Adatformátum</p>
+
+                    </div>
+
+                </div>
+
+                <!-- API VÉGPONTOK -->
+
+                <div class="api-section">
+
+                    <h3>Elérhető API-végpontok</h3>
+
+                    <p class="section-description">
+                        Az alkalmazás REST API-ja lehetővé
+                        teszi a pilóták adatainak kezelését
+                        szabványos HTTP-metódusok segítségével.
+                    </p>
+
+                    <!-- GET ALL -->
+
+                    <div class="endpoint">
+
+                        <div class="endpoint-header">
+
+                            <span class="method method-get">
+                                GET
+                            </span>
+
+                            <span class="endpoint-path">
+                                /api/pilotak
+                            </span>
+
+                            <span class="permission permission-public">
+                                Nyilvános
+                            </span>
+
+                        </div>
+
+                        <p class="endpoint-description">
+                            Az összes pilóta lekérdezése
+                            név szerint rendezve.
+                        </p>
+
+                    </div>
+
+                    <!-- GET ONE -->
+
+                    <div class="endpoint">
+
+                        <div class="endpoint-header">
+
+                            <span class="method method-get">
+                                GET
+                            </span>
+
+                            <span class="endpoint-path">
+                                /api/pilotak/{az}
+                            </span>
+
+                            <span class="permission permission-public">
+                                Nyilvános
+                            </span>
+
+                        </div>
+
+                        <p class="endpoint-description">
+                            Egy kiválasztott pilóta lekérdezése
+                            azonosító alapján.
+                        </p>
+
+                    </div>
+
+                    <!-- POST -->
+
+                    <div class="endpoint">
+
+                        <div class="endpoint-header">
+
+                            <span class="method method-post">
+                                POST
+                            </span>
+
+                            <span class="endpoint-path">
+                                /api/pilotak
+                            </span>
+
+                            <span class="permission permission-admin">
+                                Adminisztrátor
+                            </span>
+
+                        </div>
+
+                        <p class="endpoint-description">
+                            Új pilóta létrehozása
+                            JSON-formátumú adatok alapján.
+                        </p>
+
+                    </div>
+
+                    <!-- PUT -->
+
+                    <div class="endpoint">
+
+                        <div class="endpoint-header">
+
+                            <span class="method method-put">
+                                PUT
+                            </span>
+
+                            <span class="endpoint-path">
+                                /api/pilotak/{az}
+                            </span>
+
+                            <span class="permission permission-admin">
+                                Adminisztrátor
+                            </span>
+
+                        </div>
+
+                        <p class="endpoint-description">
+                            Egy meglévő pilóta adatainak
+                            módosítása.
+                        </p>
+
+                    </div>
+
+                    <!-- DELETE -->
+
+                    <div class="endpoint">
+
+                        <div class="endpoint-header">
+
+                            <span class="method method-delete">
+                                DELETE
+                            </span>
+
+                            <span class="endpoint-path">
+                                /api/pilotak/{az}
+                            </span>
+
+                            <span class="permission permission-admin">
+                                Adminisztrátor
+                            </span>
+
+                        </div>
+
+                        <p class="endpoint-description">
+                            Pilóta törlése, amennyiben nem
+                            tartoznak hozzá versenyeredmények.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- INTERAKTÍV API TESZTELŐ -->
+
+                <div class="api-section">
+
+                    <h3>
+                        <i class="fas fa-terminal"></i>
+                        Interaktív API-tesztelő
+                    </h3>
+
+                    <p class="section-description">
+                        Próbáld ki az API nyilvános GET
+                        végpontjait közvetlenül a böngészőből.
+                        A válasz valós időben érkezik
+                        a Spring Boot alkalmazástól.
+                    </p>
+
+                    <div class="request-row">
+
+                        <span class="method method-get">
+                            GET
+                        </span>
+
+                        <div class="request-url"
+                             id="requestUrl">
+                            /api/pilotak/1
+                        </div>
+
+                    </div>
+
+                    <label for="pilotId">
+                        Pilóta azonosítója
+                    </label>
+
+                    <div class="input-row">
+
+                        <input type="number"
+                               id="pilotId"
+                               min="1"
+                               max="2147483647"
+                               step="1"
+                               value="1"
+                               placeholder="Pilóta azonosítója"
+                               oninput="updateRequestUrl()"/>
+
+                        <button type="button"
+                                id="sendButton"
+                                class="api-button"
+                                onclick="getPilot()">
+
+                            <i class="fas fa-paper-plane"></i>
+
+                            Kérés küldése
+
+                        </button>
+
+                        <button type="button"
+                                id="allButton"
+                                class="api-button secondary-button"
+                                onclick="getAllPilots()">
+
+                            Összes pilóta
+
+                        </button>
+
+                    </div>
+
+                    <!-- JSON VÁLASZ -->
+
+                    <div class="response-box">
+
+                        <div class="response-header">
+
+                            <strong>Response</strong>
+
+                            <div class="response-meta">
+
+                                <span id="responseStatus"
+                                      class="status status-neutral">
+                                    Nincs kérés
+                                </span>
+
+                                <span id="responseTime"
+                                      class="response-time">
+                                    -- ms
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <pre id="jsonOutput"
+                             class="json-output"
+                             aria-live="polite">A kérés eredménye itt jelenik meg.</pre>
+
+                        <div class="response-actions">
+
+                            <button type="button"
+                                    id="copyButton"
+                                    onclick="copyResponse()"
+                                    disabled>
+
+                                <i class="fas fa-copy"></i>
+
+                                JSON másolása
+
+                            </button>
+
+                            <button type="button"
+                                    id="downloadButton"
+                                    onclick="downloadResponse()"
+                                    disabled>
+
+                                <i class="fas fa-download"></i>
+
+                                JSON letöltése
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- JSON ADATMODELL -->
+
+                <div class="api-section">
+
+                    <h3>JSON-adatmodell</h3>
+
+                    <p>
+                        Egy pilóta adatai az alábbi
+                        JSON-struktúrában érhetők el.
+                    </p>
+
+                    <pre class="code-example">{
+    "az": 1,
+    "nev": "Juan-Manuel Fangio",
+    "nem": "F",
+    "szuldat": "1911-06-24",
+    "nemzet": "argentín"
+}</pre>
+
+                    <div class="table-wrapper">
+
+                        <table class="status-table">
+
+                            <thead>
+
+                            <tr>
+                                <th>Mező</th>
+                                <th>Adattípus</th>
+                                <th>Jelentés</th>
+                            </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            <tr>
+                                <td>az</td>
+                                <td>Integer</td>
+                                <td>Egyedi azonosító</td>
+                            </tr>
+
+                            <tr>
+                                <td>nev</td>
+                                <td>String</td>
+                                <td>Pilóta neve</td>
+                            </tr>
+
+                            <tr>
+                                <td>nem</td>
+                                <td>String</td>
+                                <td>Férfi (F) vagy nő (N)</td>
+                            </tr>
+
+                            <tr>
+                                <td>szuldat</td>
+                                <td>Date</td>
+                                <td>Születési dátum</td>
+                            </tr>
+
+                            <tr>
+                                <td>nemzet</td>
+                                <td>String</td>
+                                <td>Nemzetiség</td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- CURL PÉLDÁK -->
+
+                <div class="api-section">
+
+                    <h3>API használata cURL segítségével</h3>
+
+                    <p>
+                        Az alábbi példák a helyi fejlesztői
+                        környezetben futtathatók.
+                    </p>
+
+                    <h4 class="example-title">
+                        Összes pilóta lekérdezése
+                    </h4>
+
+                    <pre class="code-example">curl.exe -i http://localhost:8080/api/pilotak</pre>
+
+                    <h4 class="example-title">
+                        Egy pilóta lekérdezése
+                    </h4>
+
+                    <pre class="code-example">curl.exe -i http://localhost:8080/api/pilotak/1</pre>
+
+                    <h4 class="example-title">
+                        Új pilóta létrehozása (Admin)
+                    </h4>
+
+                    <pre class="code-example">curl.exe -i -u admin -X POST -H "Content-Type: application/json" --data-binary "@rest-test.json" http://localhost:8080/api/pilotak</pre>
+
+                    <h4 class="example-title">
+                        A rest-test.json mintatartalma
+                    </h4>
+
+                    <pre class="code-example">{
+    "nev": "REST Teszt Pilota",
+    "nem": "F",
+    "szuldat": "2000-01-01",
+    "nemzet": "magyar"
+}</pre>
+
+                    <h4 class="example-title">
+                        Pilóta módosítása (Admin)
+                    </h4>
+
+                    <pre class="code-example">curl.exe -i -u admin -X PUT -H "Content-Type: application/json" --data-binary "@rest-test.json" http://localhost:8080/api/pilotak/ID</pre>
+
+                    <h4 class="example-title">
+                        Pilóta törlése (Admin)
+                    </h4>
+
+                    <pre class="code-example">curl.exe -i -u admin -X DELETE http://localhost:8080/api/pilotak/ID</pre>
+
+                    <p>
+                        Az ID helyére a saját tesztrekord
+                        azonosítóját kell írni.
+                        Az adminisztrátori jelszót a cURL
+                        külön bekéri.
+                    </p>
+
+                </div>
+
+                <!-- HTTP STÁTUSZKÓDOK -->
+
+                <div class="api-section">
+
+                    <h3>HTTP-státuszkódok</h3>
+
+                    <div class="table-wrapper">
+
+                        <table class="status-table">
+
+                            <thead>
+
+                            <tr>
+                                <th>Kód</th>
+                                <th>Megnevezés</th>
+                                <th>Jelentés</th>
+                            </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            <tr>
+                                <td class="code-success">200</td>
+                                <td>OK</td>
+                                <td>Sikeres lekérdezés vagy módosítás</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-success">201</td>
+                                <td>Created</td>
+                                <td>Új rekord létrejött</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-success">204</td>
+                                <td>No Content</td>
+                                <td>Sikeres törlés</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-error">400</td>
+                                <td>Bad Request</td>
+                                <td>Érvénytelen bemeneti adatok</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-error">401</td>
+                                <td>Unauthorized</td>
+                                <td>Hitelesítés szükséges</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-error">403</td>
+                                <td>Forbidden</td>
+                                <td>Nincs megfelelő jogosultság</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-error">404</td>
+                                <td>Not Found</td>
+                                <td>A keresett rekord nem található</td>
+                            </tr>
+
+                            <tr>
+                                <td class="code-error">409</td>
+                                <td>Conflict</td>
+                                <td>Adatbázis-integritási ütközés</td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- BIZTONSÁGI INFORMÁCIÓ -->
+
+                <div class="info-box">
+
+                    <h4>
+
+                        <i class="fas fa-shield-alt"></i>
+
+                        API-biztonság és hitelesítés
+
+                    </h4>
+
+                    <p>
+                        A GET végpontok nyilvánosan
+                        elérhetők. Az adatbázist módosító
+                        POST, PUT és DELETE műveletek
+                        adminisztrátori jogosultságot igényelnek.
+                        Az API hitelesítését a Spring Security
+                        HTTP Basic mechanizmusa biztosítja
+                        a helyi fejlesztői környezetben.
+                        A böngészős tesztelő kizárólag
+                        lekérdezési műveleteket végez.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LÁBLÉC -->
+
+    <footer th:replace="~{menu :: footer}"></footer>
+
+</div>
+
+<!-- EREDETI SABLON JAVASCRIPT -->
+
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+<!-- INTERAKTÍV REST API TESZTELŐ -->
+
+<script th:inline="javascript">
+
+    // A Thymeleaf automatikusan kezeli a context path-ot,
+    // így a Linux-szerveres WAR telepítésnél is működik.
+
+    const apiBase =
+        /*[[@{/api/pilotak}]]*/ '/api/pilotak';
+
+    let lastResponse = '';
+
+    let lastResponseIsJson = false;
+
+
+    // URL frissítése az azonosító alapján
+
+    function updateRequestUrl() {
+
+        const id = document
+            .getElementById('pilotId')
+            .value;
+
+        document.getElementById('requestUrl')
+            .textContent = apiBase + '/' + id;
+
+    }
+
+
+    // Egy pilóta lekérdezése
+
+    function getPilot() {
+
+        const id = document
+            .getElementById('pilotId')
+            .value;
+
+        const numericId = Number(id);
+
+        if (!id ||
+            !Number.isInteger(numericId) ||
+            numericId < 1 ||
+            numericId > 2147483647) {
+
+            clearResponseActions();
+
+            showStatus(
+                'Érvénytelen azonosító',
+                false
+            );
+
+            document.getElementById('responseTime')
+                .textContent = '-- ms';
+
+            document.getElementById('jsonOutput')
+                .textContent =
+                'Adj meg egy érvényes pozitív egész azonosítót!';
+
+            return;
+
+        }
+
+        sendRequest(
+            apiBase + '/' + numericId
+        );
+
+    }
+
+
+    // Összes pilóta lekérdezése
+
+    function getAllPilots() {
+
+        sendRequest(apiBase);
+
+    }
+
+
+    // Korábbi válasz törlése
+
+    function clearResponseActions() {
+
+        lastResponse = '';
+
+        lastResponseIsJson = false;
+
+        document.getElementById('copyButton')
+            .disabled = true;
+
+        document.getElementById('downloadButton')
+            .disabled = true;
+
+    }
+
+
+    // HTTP GET kérés küldése
+
+    async function sendRequest(url) {
+
+        const output =
+            document.getElementById('jsonOutput');
+
+        const status =
+            document.getElementById('responseStatus');
+
+        const sendButton =
+            document.getElementById('sendButton');
+
+        const allButton =
+            document.getElementById('allButton');
+
+        clearResponseActions();
+
+        document.getElementById('requestUrl')
+            .textContent = url;
+
+        document.getElementById('responseTime')
+            .textContent = '-- ms';
+
+        output.textContent = 'Betöltés...';
+
+        status.textContent = 'Folyamatban';
+
+        status.className = 'status status-neutral';
+
+        sendButton.disabled = true;
+
+        allButton.disabled = true;
+
+        const startTime = performance.now();
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: 'GET',
+
+                headers: {
+                    'Accept': 'application/json'
+                },
+
+                credentials: 'omit',
+
+                cache: 'no-store'
+
+            });
+
+            const responseBody =
+                await response.text();
+
+            const endTime = performance.now();
+
+            const elapsedTime = Math.round(
+                endTime - startTime
+            );
+
+            const statusText =
+                getStatusText(response.status);
+
+            showStatus(
+                response.status + ' ' + statusText,
+                response.ok
+            );
+
+            document.getElementById('responseTime')
+                .textContent = elapsedTime + ' ms';
+
+            try {
+
+                const data = JSON.parse(responseBody);
+
+                lastResponse = JSON.stringify(
+                    data,
+                    null,
+                    4
+                );
+
+                lastResponseIsJson = true;
+
+            } catch (error) {
+
+                lastResponse = responseBody;
+
+                lastResponseIsJson = false;
+
+            }
+
+            output.textContent = lastResponse
+                || 'Üres válasz';
+
+            document.getElementById('copyButton')
+                .disabled = !lastResponseIsJson;
+
+            document.getElementById('downloadButton')
+                .disabled = !lastResponseIsJson;
+
+        } catch (error) {
+
+            showStatus('Kapcsolati hiba', false);
+
+            output.textContent =
+                'Nem sikerült kapcsolódni a REST API-hoz. '
+                + 'Ellenőrizd, hogy fut-e az alkalmazás.';
+
+            document.getElementById('responseTime')
+                .textContent = '-- ms';
+
+        } finally {
+
+            sendButton.disabled = false;
+
+            allButton.disabled = false;
+
+        }
+
+    }
+
+
+    // Státuszkód megjelenítése
+
+    function showStatus(text, success) {
+
+        const status =
+            document.getElementById('responseStatus');
+
+        status.textContent = text;
+
+        status.className = success
+            ? 'status status-success'
+            : 'status status-error';
+
+    }
+
+
+    // HTTP-státuszkód megnevezése
+
+    function getStatusText(code) {
+
+        const statusCodes = {
+
+            200: 'OK',
+
+            201: 'Created',
+
+            204: 'No Content',
+
+            400: 'Bad Request',
+
+            401: 'Unauthorized',
+
+            403: 'Forbidden',
+
+            404: 'Not Found',
+
+            409: 'Conflict',
+
+            500: 'Internal Server Error'
+
+        };
+
+        return statusCodes[code] || '';
+
+    }
+
+
+    // JSON másolása
+
+    async function copyResponse() {
+
+        if (!lastResponseIsJson) {
+
+            return;
+
+        }
+
+        try {
+
+            await navigator.clipboard.writeText(
+                lastResponse
+            );
+
+            alert('A JSON-válasz a vágólapra került.');
+
+        } catch (error) {
+
+            alert(
+                'Az automatikus másolás nem érhető el. '
+                + 'Jelöld ki a JSON-választ, majd nyomj Ctrl+C-t.'
+            );
+
+        }
+
+    }
+
+
+    // JSON letöltése
+
+    function downloadResponse() {
+
+        if (!lastResponseIsJson) {
+
+            return;
+
+        }
+
+        const blob = new Blob(
+
+            [lastResponse],
+
+            { type: 'application/json' }
+
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = url;
+
+        link.download = 'f1-api-response.json';
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    }
+
+
+    // Enter billentyűvel is indítható a lekérdezés
+
+    document.getElementById('pilotId')
+        .addEventListener('keydown', function(event) {
+
+            if (event.key === 'Enter' &&
+                !document.getElementById('sendButton').disabled) {
+
+                event.preventDefault();
+
+                getPilot();
+
+            }
+
+        });
+
+    updateRequestUrl();
+
+</script>
+
+</body>
+</html>
