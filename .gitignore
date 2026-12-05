@@ -31,3 +31,28 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Bizalmas konfigurációs fájlok
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-prod.properties
+application-secrets.properties
+
+# Tesztfájlok
+rest-test.json
+
+# Telepítési fájlok
+*.war
+
+# Naplófájlok
+*.log
+
+# Helyi IntelliJ konfiguráció
+.idea/workspace.xml
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/runConfigurations/
+.run/
