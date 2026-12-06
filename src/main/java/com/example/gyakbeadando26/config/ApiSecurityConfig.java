@@ -1,6 +1,9 @@
 
 package com.example.gyakbeadando26.config;
 
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -8,9 +11,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint;
-import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class ApiSecurityConfig {
@@ -22,11 +24,25 @@ public class ApiSecurityConfig {
             DaoAuthenticationProvider authenticationProvider)
             throws Exception {
 
-        BasicAuthenticationEntryPoint entryPoint =
-                new BasicAuthenticationEntryPoint();
+        AuthenticationEntryPoint entryPoint =
+                (request, response, exception) -> {
 
-        entryPoint.setRealmName("F1 Race Center API");
-        entryPoint.afterPropertiesSet();
+                    response.setStatus(
+                            HttpServletResponse.SC_UNAUTHORIZED
+                    );
+
+                    response.setHeader(
+                            "WWW-Authenticate",
+                            "Basic realm=\"F1 Race Center API\", charset=\"UTF-8\""
+                    );
+
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+
+                    response.getWriter().write(
+                            "{\"status\":401,\"error\":\"Unauthorized\"}"
+                    );
+                };
 
         http
                 .securityMatcher("/api/**")
@@ -34,7 +50,10 @@ public class ApiSecurityConfig {
                 .authenticationProvider(authenticationProvider)
 
                 .authorizeHttpRequests(auth -> auth
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -71,8 +90,22 @@ public class ApiSecurityConfig {
                         .authenticationEntryPoint(entryPoint)
 
                         .accessDeniedHandler(
-                                (request, response, denied) ->
-                                        response.setStatus(403)
+                                (request, response, denied) -> {
+
+                                    response.setStatus(
+                                            HttpServletResponse.SC_FORBIDDEN
+                                    );
+
+                                    response.setContentType(
+                                            "application/json"
+                                    );
+
+                                    response.setCharacterEncoding("UTF-8");
+
+                                    response.getWriter().write(
+                                            "{\"status\":403,\"error\":\"Forbidden\"}"
+                                    );
+                                }
                         )
                 )
 

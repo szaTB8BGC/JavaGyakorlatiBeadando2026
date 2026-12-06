@@ -161,3 +161,23 @@ pom.xml           Maven-konfiguráció
 - Spring Boot: https://spring.io/projects/spring-boot
 
 A projekt oktatási célra készült. A felhasznált külső összetevőkre azok saját licencfeltételei vonatkoznak.
+
+## Szerveroldali telepítés
+
+Az alkalmazás sikeresen telepítésre került a Neumann
+János Egyetem Rivendell Linux-szerverére.
+
+- Weboldal: http://rivendell.nje.hu:9443/fl6kpt/
+- Operációs rendszer: Debian Linux
+- Java: 25.0.5
+- Apache Tomcat: 11.0.7
+- Spring Boot: 4.2.0
+- Adatbázis: MariaDB 11.8.6
+- WAR-fájl: fl6kpt.war
+- Aktív Spring-profil: rivendell
+
+A REST API mind a tíz automatizált Postman-tesztje
+sikeresen teljesült H2 és MariaDB környezetben is.
+
+A szerveroldali hozzáférési adatokat a nyilvános
+GitHub repository nem tartalmazza.
