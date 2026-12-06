@@ -1,0 +1,484 @@
+{
+  "info": {
+    "name": "F1 Race Center - Oktatói REST API tesztek",
+    "description": "Kizárólag helyi H2 Demo profilhoz. Futtatás sorrendben, friss adatbázissal. A 03-as kérés elmenti a generált azonosítót. A 07-08 teszt már törölt azonosítót használ, így nem veszélyeztet meglévő rekordot. A 10-es teszt feltételezi, hogy az 1-es pilótához eredmény tartozik.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminUsername",
+      "value": "demo_admin",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "DemoAdmin2026!",
+      "type": "string"
+    },
+    {
+      "key": "userUsername",
+      "value": "demo_user",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "DemoUser2026!",
+      "type": "string"
+    },
+    {
+      "key": "createdId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Összes pilóta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON tömb\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+              "pm.collectionVariables.unset(\"createdId\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Pilóta lekérdezése",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/1",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Azonosító megfelelő\", () => pm.expect(pm.response.json().az).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Pilóta létrehozása",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/pilotak",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nev\": \"H2 REST Teszt Pilota\",\n  \"nem\": \"F\",\n  \"szuldat\": \"2000-01-01\",\n  \"nemzet\": \"magyar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().az;",
+              "  pm.test(\"Generált azonosító\", () => pm.expect(id).to.be.a(\"number\"));",
+              "  if (Number.isInteger(id) && id > 0) pm.collectionVariables.set(\"createdId\", String(id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Pilóta módosítása",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/pilotak/{{createdId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nev\": \"H2 REST Modositott Pilota\",\n  \"nem\": \"F\",\n  \"szuldat\": \"2000-01-01\",\n  \"nemzet\": \"magyar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }",
+              "const id = pm.collectionVariables.get(\"createdId\");",
+              "if (!id || !/^\\d+$/.test(id)) { throw new Error(\"Előbb futtasd sikeresen a 03-as POST kérést!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Módosított név\", () => pm.expect(pm.response.json().nev).to.eql(\"H2 REST Modositott Pilota\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Pilóta törlése",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/{{createdId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }",
+              "const id = pm.collectionVariables.get(\"createdId\");",
+              "if (!id || !/^\\d+$/.test(id)) { throw new Error(\"Előbb futtasd sikeresen a 03-as POST kérést!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Törölt pilóta lekérdezése",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/{{createdId}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }",
+              "const id = pm.collectionVariables.get(\"createdId\");",
+              "if (!id || !/^\\d+$/.test(id)) { throw new Error(\"Előbb futtasd sikeresen a 03-as POST kérést!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Törlés hitelesítés nélkül",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/{{createdId}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }",
+              "const id = pm.collectionVariables.get(\"createdId\");",
+              "if (!id || !/^\\d+$/.test(id)) { throw new Error(\"Előbb futtasd sikeresen a 03-as POST kérést!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Törlés USER szerepkörrel",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/{{createdId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }",
+              "const id = pm.collectionVariables.get(\"createdId\");",
+              "if (!id || !/^\\d+$/.test(id)) { throw new Error(\"Előbb futtasd sikeresen a 03-as POST kérést!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Hibás adatok",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/pilotak",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nev\": \"\",\n  \"nem\": \"F\",\n  \"szuldat\": \"2000-01-01\",\n  \"nemzet\": \"magyar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Hivatkozott pilóta törlése",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/pilotak/1",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUsername}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080$/.test(pm.variables.get(\"baseUrl\"))) { throw new Error(\"Csak helyi Demo környezethez használható!\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
